@@ -68,7 +68,7 @@
       'leite ninho':   '\ud83e\udd5b Temos Leite Ninho, Leite Ninho Folheado e Leite Ninho com Oreo! Os favoritos das crian\u00e7as!',
       'morango':       '\ud83c\udf53 Temos Morango Trufado no sorvete e Morango Split nas ta\u00e7as!',
       'pistache':      '\ud83d\udfe2 Sim! Temos sorvete de Pistache \u2014 um dos sabores mais pedidos!',
-      'diet':          '\ud83c\udf3f Sim! Sorvete Diet (1 bola R$ 10). Ideal para quem cuida da sa\u00fade!',
+      'diet':          function(){ var v=_masterPriceByKey('sobremesas.9', null); return v!=null ? '\ud83c\udf3f Sorvete Diet (1 bola) R$ '+_formatMoneyCents(v)+'. Ideal para quem cuida da sa\u00fade!' : '\ud83c\udf3f Consulte o pre\u00e7o atual do Sorvete Diet no card\u00e1pio.'; },
       'vegano':        '\ud83c\udf3f Para informa\u00e7\u00f5es sobre op\u00e7\u00f5es veganas, entre em contato pelo WhatsApp: (16) 99606-2046.',
       'lactose':       '\ud83c\udf3f Para op\u00e7\u00f5es sem lactose, fale pelo WhatsApp: (16) 99606-2046.',
       'alergia':       '\u26a0\ufe0f Para d\u00favidas sobre alergia ou intoler\u00e2ncia aliment\u00e2r, fale diretamente com nossa equipe: (16) 99606-2046.',
@@ -78,16 +78,16 @@
       'pagamento':     '\ud83d\udcb3 Aceitamos Dinheiro, Pix, Cart\u00e3o de D\u00e9bito e Cr\u00e9dito. Encomendas exigem pagamento antecipado.',
       'pix':           '\ud83d\udcb3 Sim! Aceitamos Pix. Para encomendas, pagamento via Pix antecipado.',
       'cartão':        '\ud83d\udcb3 Sim! Aceitamos cart\u00e3o de d\u00e9bito e cr\u00e9dito. Tamb\u00e9m Pix e dinheiro.',
-      'complemento':   '\ud83e\uded0 Complementos do a\u00e7a\u00ed: Frutas (R$ 2), Cremes Nutella/Ninho (R$ 3), Guloseimas (R$ 2), Chocolates Kit Kat/Oreo (R$ 4).',
+      'complemento':   '\ud83e\uded0 Consulte os complementos e seus pre\u00e7os atuais no card\u00e1pio oficial do a\u00e7a\u00ed.',
       'atacado':       '\ud83d\udce6 Picol\u00e9s no atacado: m\u00ednimo 100 un., prazo de 3 dias \u00fateis, pagamento antecipado. (16) 99606-2046.',
       'prazo':         '\ud83d\udce6 O prazo m\u00ednimo para encomendas \u00e9 de 3 dias \u00fateis ap\u00f3s confirma\u00e7\u00e3o e pagamento.',
-      'torta':         '\ud83c\udf82 Torta de Sorvete R$ 110 com at\u00e9 3 sabores. Encomende com 3 dias de anteced\u00eancia!',
+      'torta':         function(){ var v=_masterPriceByKey('sobremesas.1', null); return v!=null ? '\ud83c\udf82 Torta de Sorvete R$ '+_formatMoneyCents(v)+' com at\u00e9 3 sabores. Encomende pelo prazo vigente da loja.' : '\ud83c\udf82 Consulte o pre\u00e7o atual da Torta de Sorvete no card\u00e1pio.'; },
       'caixa':         function(){ var cx5=_minActiveSkuPrice('caixas.cx5l'); var cx10=_minActiveSkuPrice('caixas.cx10l'); if(cx5!=null&&cx10!=null)return '\ud83c\udf66 Caixas de 5L (a partir de R$ '+_formatMoneyInt(cx5)+') e 10L (a partir de R$ '+_formatMoneyInt(cx10)+') com 2 ou 3 sabores. Perfeito para festas!'; return '\ud83c\udf66 Consulte as caixas de 5L e 10L no card\u00e1pio atualizado.'; },
-      'isopor':        '\ud83c\udf66 Is\u00f3pores para viagem: 4 bolas (R$ 25), 7 bolas (R$ 35), 9 bolas (R$ 45), 12 bolas (R$ 55).',
+      'isopor':        function(){ var v4=_masterPriceByKey('isopores.4_bolas',null),v7=_masterPriceByKey('isopores.7_bolas',null),v9=_masterPriceByKey('isopores.9_bolas',null),v12=_masterPriceByKey('isopores.12_bolas',null); if(v4==null||v7==null||v9==null||v12==null)return '\ud83c\udf66 Consulte os is\u00f3pores e seus pre\u00e7os atuais no card\u00e1pio.'; return '\ud83c\udf66 Is\u00f3pores: 4 bolas R$ '+_formatMoneyInt(v4)+' · 7 bolas R$ '+_formatMoneyInt(v7)+' · 9 bolas R$ '+_formatMoneyInt(v9)+' · 12 bolas R$ '+_formatMoneyInt(v12)+'.'; },
       'taça':          function(){ var p=_tacasTradicionaisPrecos(); return '\ud83c\udf68 Ta\u00e7as especiais: Colegial R$ '+_formatMoneyInt(p.colegial)+', Sundae R$ '+_formatMoneyInt(p.sundae)+', Banana Split R$ '+_formatMoneyInt(p.banana_split)+', Ula-Ula R$ '+_formatMoneyInt(p.ula_ula)+' e muito mais!'; },
       'sundae':        function(){ var p=_tacasTradicionaisPrecos(); return '\ud83c\udf68 Sundae R$ '+_formatMoneyCents(p.sundae)+' e Sundae com Nutela R$ '+_formatMoneyCents(p.sundae_nutela)+'.'; },
-      'brownie':       '\ud83e\udd6e Brownie com Sorvete: 1 bola R$ 20 \u00b7 2 bolas R$ 25.',
-      'fondue':        '\ud83e\udd6e Fondue de Sorvete R$ 25. Perfeito para compartilhar!',
+      'brownie':       function(){ var v1=_masterPriceByKey('sobremesas.7',null),v2=_masterPriceByKey('sobremesas.8',null); if(v1!=null&&v2!=null)return '\ud83e\udd6e Brownie com Sorvete: 1 bola R$ '+_formatMoneyInt(v1)+' · 2 bolas R$ '+_formatMoneyInt(v2)+'.'; return '\ud83e\udd6e Consulte o pre\u00e7o atual do Brownie no card\u00e1pio.'; },
+      'fondue':        function(){ var v=_masterPriceByKey('sobremesas.2',null); return v!=null ? '\ud83e\udd6e Fondue de Sorvete R$ '+_formatMoneyInt(v)+'. Perfeito para compartilhar!' : '\ud83e\udd6e Consulte o pre\u00e7o atual do Fondue no card\u00e1pio.'; },
       'evento':        '\ud83c\udfaa Temos Carrinho para Eventos! Consulte pelo WhatsApp: (16) 99606-2046.',
       'festa':         '\ud83c\udf89 Fazemos encomendas para festas: Torta, Caixas, Picol\u00e9s no atacado e Carrinho para Eventos!',
       'sorteio':       '\ud83c\udf89 Promo\u00e7\u00f5es e Sorteios\n\n\u26a0\ufe0f O cadastro para ganhar 1 caixa de sorvete foi encerrado. A campanha teve mais de 1.400 inscritos, e o sorteio mensal da caixa continua at\u00e9 dezembro de 2026 para quem j\u00e1 se cadastrou.\n\n\ud83c\udf70 Inscri\u00e7\u00f5es j\u00e1 est\u00e3o abertas para o sorteio mensal de uma torta de sorvete. O sorteio da torta come\u00e7a em janeiro de 2027 e o cadastro ser\u00e1 encerrado quando atingir 1.000 participantes cadastrados.\n\n\ud83d\udcdd Cadastre-se exclusivamente pelo site oficial da Itapolitana Cajuru: itapolitanacajuru.com.br, na aba Promo\u00e7\u00e3o.',
@@ -302,12 +302,18 @@
     }
 
     function _respAcai() {
-      var copos = (_prodData && _prodData.acai && _prodData.acai.copos) ? _prodData.acai.copos : null;
-      var linha = copos
-        ? Object.keys(copos).map(function (k) { return k + ' R$ ' + copos[k].toFixed(2).replace('.', ','); }).join(' \u00b7 ')
-        : '300ml R$ 15 \u00b7 360ml R$ 16 \u00b7 400ml R$ 17 \u00b7 600ml R$ 20';
+      var copos = [
+        ['300ml', _minActiveSkuPrice('acai.300ml.')],
+        ['400ml', _minActiveSkuPrice('acai.400ml.')],
+        ['500ml', _minActiveSkuPrice('acai.500ml.')],
+        ['600ml', _minActiveSkuPrice('acai.600ml.')],
+        ['700ml', _minActiveSkuPrice('acai.700ml.')]
+      ].filter(function (item) { return item[1] != null; })
+       .map(function (item) { return item[0] + ' R$ ' + _formatMoneyCents(item[1]); })
+       .join(' \u00b7 ');
+      var linha = copos || 'Consulte os tamanhos atuais no card\u00e1pio';
       return {
-        answer: '\ud83e\uded0 A\u00e7a\u00ed Sorvete Itapolitana!\n\nTamanhos: ' + linha + '\n\nComplementos:\n\ud83c\udf53 Frutas: Morango, Banana, Uva, Kiwi, Abacaxi \u2192 R$ 2,00\n\ud83c\udf6b Cremes (Nutella, Ninho, Pistache) \u2192 R$ 3,00\n\ud83c\udf6d Guloseimas (Granola, Ovomaltine, Leite Cond.) \u2192 R$ 2,00\n\ud83c\udf2b Chocolates (Kit Kat, Oreo, Kinder Bueno) \u2192 R$ 4,00',
+        answer: '\ud83e\uded0 A\u00e7a\u00ed Sorvete Itapolitana!\n\nTamanhos a partir dos produtos oficiais: ' + linha + '\n\nOs complementos e valores vigentes aparecem no card\u00e1pio oficial.',
         linkText: '\ud83e\uded0 Ver card\u00e1pio completo',
         linkHref: 'encomendas.html',
         chips: ['\ud83c\udf66 Sorvetes', '\ud83c\udf78 Milkshakes', '\ud83c\udf60 Picol\u00e9s', '\ud83c\udf68 Ta\u00e7as']
@@ -315,18 +321,19 @@
     }
 
     function _respPicoles() {
-      var p = (_prodData && (_prodData.picolés || _prodData.picoles)) ? (_prodData.picolés || _prodData.picoles) : null;
-      var fruta  = (p && p.frutas_agua)                                                   ? p.frutas_agua.preco_varejo.toFixed(2).replace('.', ',')       : '2,50';
-      var leite  = (p && p.leite_com_recheio && p.leite_com_recheio.preco_varejo != null) ? p.leite_com_recheio.preco_varejo.toFixed(2).replace('.', ',') : '3,00';
-      var ninho  = (p && p.leite_ninho  && p.leite_ninho.preco_varejo  != null)           ? p.leite_ninho.preco_varejo.toFixed(2).replace('.', ',')       : '4,00';
-      var eskimo = (p && (p.esquímós || p.esquimos) && (p.esquímós || p.esquimos).preco_varejo != null) ? (p.esquímós || p.esquimos).preco_varejo.toFixed(2).replace('.', ',') : '8,00';
+      var fruta  = _masterPriceByKey('picoles.frutas_agua', null);
+      var semRec = _masterPriceByKey('picoles.leite_sem_recheio', null);
+      var recheado = _masterPriceByKey('picoles.leite_com_recheio', null);
+      var especiais = _masterPriceByKey('picoles.especiais', null);
+      var eskimo = _masterPriceByKey('picoles.esquimós', null);
+      function _p(value) { return value != null ? _formatCurrency(value) : 'consulte'; }
       return {
         answer: '\ud83c\udf60 Picol\u00e9s Sorvete Itapolitana!\n\n' +
-                '\ud83c\udf4a Fruta/\u00c1gua \u2014 R$ ' + fruta + ' (Abacaxi, Caju, Groselha, Lim\u00e3o, Melancia, Uva...)\n' +
-                '\ud83e\udd5b Leite sem Recheio \u2014 R$ 2,50 (Coco Queimado, Milho Verde, Amendoim, Pistache)\n' +
-                '\ud83c\udf53 Leite com Recheio \u2014 R$ ' + leite + ' (A\u00e7a\u00ed, Blue Ice (Algodão Doce Azul), Morango, Chocolate...)\n' +
-                '\ud83c\udf3c Picol\u00e9 Especiais \u2014 R$ ' + ninho + ' (Leite Ninho e Ovomaltine)\n' +
-                '\ud83c\udf6b Picol\u00e9 Esquim\u00f3 (coberto) \u2014 R$ ' + eskimo + ' (inc. Ovomaltine)\n' +
+                '\ud83c\udf4a Fruta/\u00c1gua \u2014 R$ ' + _p(fruta) + '\n' +
+                '\ud83e\udd5b Leite sem Recheio \u2014 R$ ' + _p(semRec) + '\n' +
+                '\ud83c\udf53 Leite com Recheio \u2014 R$ ' + _p(recheado) + '\n' +
+                '\ud83c\udf3c Picol\u00e9 Especiais \u2014 R$ ' + _p(especiais) + '\n' +
+                '\ud83c\udf6b Picol\u00e9 Esquim\u00f3 (coberto) \u2014 R$ ' + _p(eskimo) + '\n' +
                 '\ud83d\udce6 Atacado (m\u00edn. 100 un.) via encomenda!',
         linkText: '\ud83d\udce6 Ver encomendas',
         linkHref: 'encomendas.html',
@@ -336,6 +343,21 @@
 
     function _respTacas() {
       var p = _tacasTradicionaisPrecos();
+      var sujas = [];
+      for (var i = 1; i <= 7; i++) sujas.push(_masterPriceByKey('tacas.sujas.' + i, null));
+      var sujaMin = sujas.filter(function (value) { return value != null; });
+      var sujaMinValue = sujaMin.length ? Math.min.apply(null, sujaMin) : null;
+      var sujaMaxValue = sujaMin.length ? Math.max.apply(null, sujaMin) : null;
+      var sujasText = sujaMinValue != null
+        ? 'R$ ' + _formatMoneyInt(sujaMinValue) + (sujaMaxValue !== sujaMinValue ? '–R$ ' + _formatMoneyInt(sujaMaxValue) : '')
+        : 'consulte o cardápio atualizado';
+      var brownie1 = _masterPriceByKey('sobremesas.7', null);
+      var brownie2 = _masterPriceByKey('sobremesas.8', null);
+      var fondue = _masterPriceByKey('sobremesas.2', null);
+      var petit1 = _masterPriceByKey('sobremesas.5', null);
+      var petit2 = _masterPriceByKey('sobremesas.6', null);
+      var torta = _masterPriceByKey('sobremesas.1', null);
+      function _sob(value) { return value != null ? 'R$ ' + _formatMoneyInt(value) : 'consulte'; }
       var lista = [
         'Colegial R$ ' + _formatMoneyInt(p.colegial),
         'Sundae R$ ' + _formatMoneyInt(p.sundae),
@@ -344,7 +366,7 @@
         'Morango Split R$ ' + _formatMoneyInt(p.morango_split)
       ].join('\n');
       return {
-        answer: '\ud83c\udf68 Ta\u00e7as e Sobremesas!\n\n\u2728 Ta\u00e7as tradicionais:\n' + lista + '\n\n\ud83d\udc51 Destaques: Sundae com Nutela R$ ' + _formatMoneyInt(p.sundae_nutela) + ' \u00b7 Ula-Ula R$ ' + _formatMoneyInt(p.ula_ula) + '\n\n\ud83c\udf6b Ta\u00e7as sujas (Prest\u00edgio, Bis, Kit Kat, Sonho de Valsa) \u2014 R$ 42-45\n\n\ud83e\udd82 Tamb\u00e9m: Brownie R$ 20, Fondue R$ 25, Petit G\u00e2teau R$ 20, Torta de Sorvete R$ 110',
+        answer: '\ud83c\udf68 Ta\u00e7as e Sobremesas!\n\n\u2728 Ta\u00e7as tradicionais:\n' + lista + '\n\n\ud83d\udc51 Destaques: Sundae com Nutela R$ ' + _formatMoneyInt(p.sundae_nutela) + ' \u00b7 Ula-Ula R$ ' + _formatMoneyInt(p.ula_ula) + '\n\n\ud83c\udf6b Ta\u00e7as sujas \u2014 ' + sujasText + '\n\n\ud83e\udd82 Brownie ' + _sob(brownie1) + '/' + _sob(brownie2) + ' · Fondue ' + _sob(fondue) + ' · Petit G\u00e2teau ' + _sob(petit1) + '/' + _sob(petit2) + ' · Torta de Sorvete ' + _sob(torta),
         linkText: '\ud83c\udf68 Ver card\u00e1pio completo',
         linkHref: 'encomendas.html',
         chips: ['\ud83c\udf66 Sorvetes', '\ud83e\uded0 A\u00e7a\u00ed', '\ud83c\udf78 Milkshakes']
@@ -352,12 +374,16 @@
     }
 
     function _respMilkshake() {
-      var mk   = (_prodData && _prodData.milkshake && _prodData.milkshake.tradicional) ? _prodData.milkshake.tradicional : null;
-      var p300 = (mk && mk['300ml'] != null) ? 'R$ ' + mk['300ml'].toFixed(2).replace('.', ',') : 'R$ 16,00';
-      var pMax = (mk && mk['750ml'] != null) ? 'R$ ' + mk['750ml'].toFixed(2).replace('.', ',') : 'R$ 30,00';
-      var resumo = 'Tradicional: 300ml ' + p300 + ' · 400ml R$ 22 · 500ml R$ 24 · 750ml ' + pMax;
+      var p300 = _masterPriceByKey('milkshake.tradicional.300ml', null);
+      var p400 = _masterPriceByKey('milkshake.tradicional.400ml', null);
+      var p500 = _masterPriceByKey('milkshake.tradicional.500ml', null);
+      var p750 = _masterPriceByKey('milkshake.tradicional.750ml', null);
+      var p360 = _masterPriceByKey('milkshake.top.360ml', null);
+      var p600 = _masterPriceByKey('milkshake.top.600ml', null);
+      function _milk(value) { return value != null ? 'R$ ' + _formatMoneyCents(value) : 'consulte'; }
+      var resumo = 'Tradicional: 300ml ' + _milk(p300) + ' · 400ml ' + _milk(p400) + ' · 500ml ' + _milk(p500) + ' · 750ml ' + _milk(p750);
       return {
-        answer: '\ud83e\udd64 Milkshakes em copo transparente com tampa bolha!\n\n' + resumo + '\nTop: 360ml R$ 22 \u00b7 600ml R$ 26\n\n\u2795 Adicional Ovomaltine R$ 3,00!',
+        answer: '\ud83e\udd64 Milkshakes em copo transparente com tampa bolha!\n\n' + resumo + '\nTop: 360ml ' + _milk(p360) + ' · 600ml ' + _milk(p600),
         linkText: '\ud83e\udd64 Ver card\u00e1pio',
         linkHref: 'encomendas.html',
         chips: ['\ud83c\udf66 Sorvetes', '\ud83e\uded0 A\u00e7a\u00ed', '\ud83c\udf68 Ta\u00e7as']
@@ -367,11 +393,13 @@
     function _respEncomendas() {
       var cx5 = _minActiveSkuPrice('caixas.cx5l');
       var cx10 = _minActiveSkuPrice('caixas.cx10l');
+      var torta = _masterPriceByKey('sobremesas.1', null);
+      var tortaText = torta != null ? 'R$ ' + _formatMoneyInt(torta) : 'consulte';
       var linhasCaixas = cx5 != null && cx10 != null
         ? '\ud83e\uddc8 Caixa 5L a partir de R$ ' + _formatMoneyInt(cx5) + '\n\ud83e\uddc8 Caixa 10L a partir de R$ ' + _formatMoneyInt(cx10)
         : '\ud83e\uddc8 Consulte os pre\u00e7os atuais das caixas no card\u00e1pio';
       return {
-        answer: '\ud83d\udce6 Encomendas e Festas!\n\nO processo \u00e9 simples:\n1\ufe0f\u20e3 Escolha os produtos no site\n2\ufe0f\u20e3 Pague antecipado (Pix, cart\u00e3o ou dinheiro)\n3\ufe0f\u20e3 Retire na loja em 3 dias \u00fateis\n\n\ud83e\udd82 Op\u00e7\u00f5es:\n\ud83c\udf82 Torta de Sorvete R$ 110 (at\u00e9 3 sabores)\n' + linhasCaixas + '\n\ud83c\udf60 Picol\u00e9s atacado (m\u00edn. 100 un.)\n\ud83d\udedc Carrinho para Eventos (consulte)',
+        answer: '\ud83d\udce6 Encomendas e Festas!\n\n\ud83c\udf82 Torta de Sorvete ' + tortaText + ' (at\u00e9 3 sabores)\n' + linhasCaixas + '\n\ud83c\udf60 Picol\u00e9s no atacado: lote m\u00ednimo de 100 unidades\n\ud83d\udedc A retirada \u00e9 feita na loja.',
         linkText: '\ud83d\udce6 Fazer encomenda online',
         linkHref: 'encomendas.html',
         chips: ['\ud83d\udcac Falar no WhatsApp', '\ud83c\udf66 Ver card\u00e1pio']
@@ -424,11 +452,11 @@
 
     /* ── Picolé Especiais de Ovomaltine ── */
     function _respPicoleEspecialOvomaltine(atacado) {
-      var p      = _prodData && _prodData.picoles && _prodData.picoles.leite_ninho;
-      var varejo = (p && p.preco_varejo  != null) ? p.preco_varejo  : 4;
-      var atac   = (p && p.preco_atacado != null) ? p.preco_atacado : 3;
-      var vStr   = 'R$ ' + varejo.toFixed(2).replace('.', ',');
-      var aStr   = 'R$ ' + atac.toFixed(2).replace('.', ',');
+      var record = _catalogMaster() && _catalogMaster()['picoles.especiais'] ? _catalogMaster()['picoles.especiais'] : null;
+      var varejo = record && record.preco_varejo != null ? Number(record.preco_varejo) : null;
+      var atac = record && record.preco_atacado != null ? Number(record.preco_atacado) : null;
+      var vStr = varejo != null ? 'R$ ' + varejo.toFixed(2).replace('.', ',') : 'consulte';
+      var aStr = atac != null ? 'R$ ' + atac.toFixed(2).replace('.', ',') : 'consulte';
       if (atacado) {
         return {
           answer: '\ud83d\udce6 Picol\u00e9 Especiais de Ovomaltine no atacado:\n\n' + aStr + '/unidade (m\u00ednimo 100 un.)\n\u23f1 Prazo: 3 dias \u00fateis \u00b7 Pagamento antecipado.',
@@ -448,11 +476,11 @@
 
     /* ── Picolés AO LEITE Premium Eskimós de Ovomaltine ── */
     function _respEskimoOvomaltine(atacado) {
-      var p      = _prodData && _prodData.picoles && _prodData.picoles.esqu\u00edm\u00f3s;
-      var varejo = (p && p.preco_varejo  != null) ? p.preco_varejo  : 8;
-      var atac   = (p && p.preco_atacado != null) ? p.preco_atacado : 6;
-      var vStr   = 'R$ ' + varejo.toFixed(2).replace('.', ',');
-      var aStr   = 'R$ ' + atac.toFixed(2).replace('.', ',');
+      var record = _catalogMaster() && _catalogMaster()['picoles.esquimós'] ? _catalogMaster()['picoles.esquimós'] : null;
+      var varejo = record && record.preco_varejo != null ? Number(record.preco_varejo) : null;
+      var atac = record && record.preco_atacado != null ? Number(record.preco_atacado) : null;
+      var vStr = varejo != null ? 'R$ ' + varejo.toFixed(2).replace('.', ',') : 'consulte';
+      var aStr = atac != null ? 'R$ ' + atac.toFixed(2).replace('.', ',') : 'consulte';
       if (atacado) {
         return {
           answer: '\ud83d\udce6 Picol\u00e9 Esquim\u00f3 de Ovomaltine no atacado:\n\n' + aStr + '/unidade (m\u00ednimo 100 un.)\n\u23f1 Prazo: 3 dias \u00fateis \u00b7 Pagamento antecipado.',
@@ -472,11 +500,11 @@
 
     /* ── Picolés AO LEITE Especiais de Leite Ninho ── */
     function _respPicoleLeiteNinho(atacado) {
-      var p      = _prodData && _prodData.picoles && _prodData.picoles.leite_ninho;
-      var varejo = (p && p.preco_varejo  != null) ? p.preco_varejo  : 4;
-      var atac   = (p && p.preco_atacado != null) ? p.preco_atacado : 3;
-      var vStr   = 'R$ ' + varejo.toFixed(2).replace('.', ',');
-      var aStr   = 'R$ ' + atac.toFixed(2).replace('.', ',');
+      var record = _catalogMaster() && _catalogMaster()['picoles.especiais'] ? _catalogMaster()['picoles.especiais'] : null;
+      var varejo = record && record.preco_varejo != null ? Number(record.preco_varejo) : null;
+      var atac = record && record.preco_atacado != null ? Number(record.preco_atacado) : null;
+      var vStr = varejo != null ? 'R$ ' + varejo.toFixed(2).replace('.', ',') : 'consulte';
+      var aStr = atac != null ? 'R$ ' + atac.toFixed(2).replace('.', ',') : 'consulte';
       if (atacado) {
         return {
           answer: '\ud83d\udce6 Picol\u00e9 Especial de Leite Ninho no atacado:\n\n' + aStr + '/unidade (m\u00ednimo 100 un.)\n\u23f1 Prazo: 3 dias \u00fateis \u00b7 Pagamento antecipado.',
@@ -496,11 +524,11 @@
 
     /* ── Picolés AO LEITE Premium Eskimós genérico (sem Ovomaltine) ── */
     function _respEskimo(atacado) {
-      var p      = _prodData && _prodData.picoles && _prodData.picoles.esqu\u00edm\u00f3s;
-      var varejo = (p && p.preco_varejo  != null) ? p.preco_varejo  : 8;
-      var atac   = (p && p.preco_atacado != null) ? p.preco_atacado : 6;
-      var vStr   = 'R$ ' + varejo.toFixed(2).replace('.', ',');
-      var aStr   = 'R$ ' + atac.toFixed(2).replace('.', ',');
+      var record = _catalogMaster() && _catalogMaster()['picoles.esquimós'] ? _catalogMaster()['picoles.esquimós'] : null;
+      var varejo = record && record.preco_varejo != null ? Number(record.preco_varejo) : null;
+      var atac = record && record.preco_atacado != null ? Number(record.preco_atacado) : null;
+      var vStr = varejo != null ? 'R$ ' + varejo.toFixed(2).replace('.', ',') : 'consulte';
+      var aStr = atac != null ? 'R$ ' + atac.toFixed(2).replace('.', ',') : 'consulte';
       if (atacado) {
         return {
           answer: '\ud83d\udce6 Picol\u00e9 Esquim\u00f3 no atacado:\n\n' + aStr + '/unidade (m\u00ednimo 100 un.)\n\u23f1 Prazo: 3 dias \u00fateis \u00b7 Pagamento antecipado.',
@@ -573,10 +601,19 @@
       if (copos) {
         txt += Object.keys(copos).map(function (k) { return k + ': R$ ' + copos[k].toFixed(2).replace('.', ','); }).join('\n');
       } else {
-        txt += '300ml R$ 15 \u00b7 360ml R$ 16 \u00b7 400ml R$ 17 \u00b7 600ml R$ 20';
+        var coposSku = [
+          ['300ml', _minActiveSkuPrice('acai.300ml.')],
+          ['400ml', _minActiveSkuPrice('acai.400ml.')],
+          ['500ml', _minActiveSkuPrice('acai.500ml.')],
+          ['600ml', _minActiveSkuPrice('acai.600ml.')],
+          ['700ml', _minActiveSkuPrice('acai.700ml.')]
+        ].filter(function (item) { return item[1] != null; })
+         .map(function (item) { return item[0] + ': R$ ' + _formatMoneyCents(item[1]); })
+         .join('\n');
+        txt += coposSku || 'Consulte os tamanhos oficiais no card\u00e1pio';
       }
       if (acaiPromo && acaiPromo.length) {
-        txt += '\n\n\ud83d\udd25 Combos especiais:\n' + acaiPromo.slice(0, 3).map(function (p) { return '\u2022 ' + p.nome + ' ' + p.desc + ' \u2014 R$ ' + p.preco.toFixed(2).replace('.', ','); }).join('\n');
+        txt += '\n\n\ud83d\udd25 Combos especiais:\n' + acaiPromo.slice(0, 3).map(function (p) { return '\u2022 ' + p.nome + (p.desc ? ' — ' + p.desc : ''); }).join('\n');
       }
       return { answer: txt, linkText: '\ud83e\uded0 Ver card\u00e1pio do a\u00e7a\u00ed', linkHref: 'encomendas.html' };
     }
@@ -710,13 +747,21 @@
         if (temPicol && !temSorv)         return _respPicoleEspecialOvomaltine(temAtac);
         if (temSorv  && !temPicol)        { var sf0 = _buscarSabor('sorvete de ovomaltine'); if (sf0) return sf0; }
         if (temAtac) {
+          var especiaisAtac = _catalogMaster() && _catalogMaster()['picoles.especiais'] ? _catalogMaster()['picoles.especiais'].preco_atacado : null;
+          var eskimoAtac = _catalogMaster() && _catalogMaster()['picoles.esquimós'] ? _catalogMaster()['picoles.esquimós'].preco_atacado : null;
+          var especiaisAtacText = especiaisAtac != null ? 'R$ ' + Number(especiaisAtac).toFixed(2).replace('.', ',') : 'consulte';
+          var eskimoAtacText = eskimoAtac != null ? 'R$ ' + Number(eskimoAtac).toFixed(2).replace('.', ',') : 'consulte';
           return {
-            answer: '\ud83e\udd14 Qual produto de Ovomaltine no atacado?\n\n\ud83c\udf3c Picol\u00e9 Especiais \u2014 R$ 3,00/un (m\u00edn. 100)\n\ud83c\udf6b Picol\u00e9 Esquim\u00f3 (coberto) \u2014 R$ 6,00/un (m\u00edn. 100)',
+            answer: '\ud83e\udd14 Qual produto de Ovomaltine no atacado?\n\n\ud83c\udf3c Picol\u00e9 Especiais \u2014 ' + especiaisAtacText + '/un (m\u00edn. 100)\n\ud83c\udf6b Picol\u00e9 Esquim\u00f3 (coberto) \u2014 ' + eskimoAtacText + '/un (m\u00edn. 100)',
             chips: ['\ud83c\udf3c Picol\u00e9 Especiais de Ovomaltine atacado', '\ud83c\udf6b Picol\u00e9 Esquim\u00f3 de Ovomaltine atacado', '\ud83d\udcac Falar no WhatsApp']
           };
         }
+        var especiaisVarejo = _catalogMaster() && _catalogMaster()['picoles.especiais'] ? _catalogMaster()['picoles.especiais'].preco_varejo : null;
+        var eskimoVarejo = _catalogMaster() && _catalogMaster()['picoles.esquimós'] ? _catalogMaster()['picoles.esquimós'].preco_varejo : null;
+        var especiaisVarejoText = especiaisVarejo != null ? 'R$ ' + Number(especiaisVarejo).toFixed(2).replace('.', ',') : 'consulte';
+        var eskimoVarejoText = eskimoVarejo != null ? 'R$ ' + Number(eskimoVarejo).toFixed(2).replace('.', ',') : 'consulte';
         return {
-          answer: '\ud83e\udd14 Temos Ovomaltine em tr\u00eas produtos!\n\n\ud83c\udf3c Picol\u00e9 Especiais de Ovomaltine \u2014 R$ 4,00 varejo\n\ud83c\udf6b Picol\u00e9 Esquim\u00f3 de Ovomaltine (coberto) \u2014 R$ 8,00 varejo\n\ud83c\udf66 Sorvete de Ovomaltine \u2014 vendido por bola\n\nQual voc\u00ea quer saber?',
+          answer: '\ud83e\udd14 Temos Ovomaltine em tr\u00eas produtos!\n\n\ud83c\udf3c Picol\u00e9 Especiais de Ovomaltine \u2014 ' + especiaisVarejoText + ' varejo\n\ud83c\udf6b Picol\u00e9 Esquim\u00f3 de Ovomaltine (coberto) \u2014 ' + eskimoVarejoText + ' varejo\n\ud83c\udf66 Sorvete de Ovomaltine \u2014 vendido por bola\n\nQual voc\u00ea quer saber?',
           chips: ['\ud83c\udf3c Picol\u00e9 Especiais de Ovomaltine', '\ud83c\udf6b Picol\u00e9 Esquim\u00f3 de Ovomaltine', '\ud83c\udf66 Sorvete de Ovomaltine']
         };
       }
