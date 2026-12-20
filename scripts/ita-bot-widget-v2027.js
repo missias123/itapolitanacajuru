@@ -477,7 +477,8 @@
           '#chat-dialog.itabot-fullscreen-mode .fale-tema-btn:active { transform:scale(.98); }',
           '#chat-dialog.itabot-fullscreen-mode .fale-tema-btn:focus-visible { outline:3px solid #fbd100; outline-offset:3px; }',
           '#chat-dialog.itabot-fullscreen-mode .itabot-direct-message { background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(232,248,255,.92)) !important; border:1px solid rgba(34,194,255,.16); box-shadow:0 12px 28px rgba(10,58,95,.1) !important; }',
-          '#chat-dialog.itabot-fullscreen-mode .itabot-direct-message input, #chat-dialog.itabot-fullscreen-mode .itabot-direct-message textarea { border:1px solid #b8d9ea !important; background:#fff !important; min-height:46px; }',
+          '#chat-dialog.itabot-fullscreen-mode .itabot-direct-message input, #chat-dialog.itabot-fullscreen-mode .itabot-direct-message textarea { border:1px solid #b8d9ea !important; background:#fff !important; color:#102a43 !important; -webkit-text-fill-color:#102a43 !important; opacity:1 !important; font-weight:600 !important; min-height:46px; caret-color:#07579c; }',
+          '#chat-dialog.itabot-fullscreen-mode .itabot-direct-message input::placeholder, #chat-dialog.itabot-fullscreen-mode .itabot-direct-message textarea::placeholder { color:#667b8a !important; -webkit-text-fill-color:#667b8a !important; opacity:1 !important; font-weight:500 !important; }',
           '#chat-dialog.itabot-fullscreen-mode .itabot-direct-message textarea { min-height:92px; }',
           '#chat-dialog.itabot-fullscreen-mode .chat-close { min-width:44px; min-height:44px; border-radius:14px; position:relative; z-index:2; background:rgba(255,255,255,.14); transition:background .16s,transform .16s; }',
           '#chat-dialog.itabot-fullscreen-mode .chat-close:hover { background:rgba(255,255,255,.28); transform:rotate(4deg) scale(1.04); }',
@@ -494,6 +495,7 @@
     }
     document.body.classList.add('chat-open', 'modal-aberto');
     dialog.classList.add('aberto');
+    dialog.setAttribute('aria-hidden', 'false');
 
     // Resetar para a tela de temas ao abrir
     document.getElementById('fale-tela-temas').style.display = 'block';
@@ -502,9 +504,16 @@
 
   window._itabotFecharTelaCheia = function () {
     var dialog = document.getElementById('chat-dialog');
-    if (dialog) dialog.classList.remove('aberto');
-  document.body.classList.remove('chat-open', 'modal-aberto');
-  window.location.href = 'index.html';
+    if (dialog) {
+      dialog.classList.remove('aberto');
+      dialog.classList.remove('itabot-keyboard-open');
+      dialog.setAttribute('aria-hidden', 'true');
+    }
+    document.documentElement.classList.remove('chat-open');
+    document.body.classList.remove('chat-open', 'modal-aberto');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
   };
 
   var _itabotConteudoTemas = {
@@ -986,8 +995,8 @@
   });
 
     // Exportar globalmente para fallback
-  window.abrirItaBot = _itabotAbrirItaBot;
-  window.abrirChat = _itabotAbrirItaBot;
+  window.abrirItaBot = _itabotAbrirTelaCheia;
+  window.abrirChat = _itabotAbrirTelaCheia;
   window._itabotAbrirTelaCheia = _itabotAbrirTelaCheia;
 
 })();
