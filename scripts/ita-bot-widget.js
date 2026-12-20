@@ -42,6 +42,20 @@
     return String(s || '').toLowerCase().normalize('NFD').replace(ACCENT_RE, '').trim();
   }
 
+  function _safeLinkHref(value) {
+    var raw = String(value || '').trim();
+    if (/^(https?:|mailto:|tel:)/i.test(raw)) return raw;
+    if (/^[a-z0-9][a-z0-9._/-]*\.html(?:[?#].*)?$/i.test(raw)) return raw;
+    return 'index.html';
+  }
+
+  function _appendTextParagraph(container, text, style) {
+    var paragraph = document.createElement('p');
+    paragraph.textContent = String(text || '');
+    if (style) paragraph.setAttribute('style', style);
+    container.appendChild(paragraph);
+  }
+
   /* ─── Injeção de CSS ─── */
   function _itabotInjetarCss() {
     if (document.getElementById('itabot-css')) return;
@@ -137,15 +151,41 @@
     launcher.type = 'button';
     launcher.setAttribute('data-role', 'duvidas');
       launcher.setAttribute('aria-label', 'Abrir o painel HTML de dúvidas do ItaBot');
-    launcher.innerHTML = [
-      '<span class="itabot-launcher-robot" aria-hidden="true">',
-        '<img class="itabot-launcher-image" src="' + _base + 'images/itabot-3d-full-body-transparent.png" alt="" draggable="false"/>',
-        '<span class="itabot-face-led" aria-hidden="true"><span class="itabot-face-led-track">ITAPOLITANA • SORVETE ARTESANAL • MAIS DE 39 SABORES •</span></span>',
-        '<span class="itabot-chest-badge" aria-hidden="true">ITA</span>',
-      '</span>',
-      '<span class="itabot-launcher-led-panel" aria-hidden="true"><span class="itabot-launcher-led-track">DÚVIDA — CLIQUE AQUI&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</span></span>',
-      '<span class="itabot-launcher-dot" aria-hidden="true"></span>'
-    ].join('');
+    var robot = document.createElement('span');
+    robot.className = 'itabot-launcher-robot';
+    robot.setAttribute('aria-hidden', 'true');
+    var robotImage = document.createElement('img');
+    robotImage.className = 'itabot-launcher-image';
+    robotImage.src = _base + 'images/itabot-3d-full-body-transparent.png';
+    robotImage.alt = '';
+    robotImage.draggable = false;
+    robot.appendChild(robotImage);
+    var faceLed = document.createElement('span');
+    faceLed.className = 'itabot-face-led';
+    faceLed.setAttribute('aria-hidden', 'true');
+    var faceTrack = document.createElement('span');
+    faceTrack.className = 'itabot-face-led-track';
+    faceTrack.textContent = 'ITAPOLITANA • SORVETE ARTESANAL • MAIS DE 39 SABORES •';
+    faceLed.appendChild(faceTrack);
+    robot.appendChild(faceLed);
+    var chest = document.createElement('span');
+    chest.className = 'itabot-chest-badge';
+    chest.setAttribute('aria-hidden', 'true');
+    chest.textContent = 'ITA';
+    robot.appendChild(chest);
+    launcher.appendChild(robot);
+    var ledPanel = document.createElement('span');
+    ledPanel.className = 'itabot-launcher-led-panel';
+    ledPanel.setAttribute('aria-hidden', 'true');
+    var ledTrack = document.createElement('span');
+    ledTrack.className = 'itabot-launcher-led-track';
+    ledTrack.textContent = 'DÚVIDA — CLIQUE AQUI   •   ';
+    ledPanel.appendChild(ledTrack);
+    launcher.appendChild(ledPanel);
+    var dot = document.createElement('span');
+    dot.className = 'itabot-launcher-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    launcher.appendChild(dot);
     document.body.appendChild(launcher);
 
     // Face LED: entra em períodos curtos para preservar a expressão e destacar a marca.
@@ -337,7 +377,7 @@
           '<div class="chat-hdr">',
             '<div class="chat-hdr-logo-row">',
               '<div class="chat-hdr-brand">',
-                '<img src="' + _base + 'images/logo.webp" alt="Itapolitana" class="chat-hdr-logo-img"/>',
+                '<img src="images/logo.webp" alt="Itapolitana" class="chat-hdr-logo-img"/>',
                 '<div>',
                   '<div class="chat-hdr-logo-text" id="fale-modal-titulo">ItaBot · Dúvidas</div>',
                   '<div class="itabot-status-line" id="fale-modal-sub"><span class="itabot-status-dot" aria-hidden="true"></span> ONLINE · IA ITAPOLITANA</div>',
@@ -516,12 +556,22 @@
   window._itabotMostrarTema = function (temaKey) {
     var dados = _itabotConteudoTemas[temaKey];
     if (!dados) return;
-    var html = '<div style="font-size:18px;font-weight:900;color:#07579c;margin-bottom:12px;">' + dados.titulo + '</div>';
+    var container = document.getElementById('fale-resposta-conteudo');
+    if (!container) return;
+    container.replaceChildren();
+    var title = document.createElement('div');
+    title.setAttribute('style', 'font-size:18px;font-weight:900;color:#07579c;margin-bottom:12px');
+    title.textContent = dados.titulo;
+    container.appendChild(title);
     dados.textos.forEach(function (t) {
-      html += '<p style="font-size:14px;color:#333;margin:0 0 10px;line-height:1.5;">' + t + '</p>';
+      _appendTextParagraph(container, t, 'font-size:14px;color:#333;margin:0 0 10px;line-height:1.5');
     });
-    html += '<a href="' + dados.linkUrl + '" onclick="_itabotFecharTelaCheia()" style="display:block;text-align:center;background:linear-gradient(135deg,#07579c,#033663);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:900;text-decoration:none;margin-top:16px;box-shadow:0 4px 12px rgba(7,87,156,.25);">' + dados.linkTexto + '</a>';
-    document.getElementById('fale-resposta-conteudo').innerHTML = html;
+    var link = document.createElement('a');
+    link.href = _safeLinkHref(dados.linkUrl);
+    link.textContent = dados.linkTexto;
+    link.setAttribute('onclick', '_itabotFecharTelaCheia()');
+    link.setAttribute('style', 'display:block;text-align:center;background:linear-gradient(135deg,#07579c,#033663);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:900;text-decoration:none;margin-top:16px;box-shadow:0 4px 12px rgba(7,87,156,.25)');
+    container.appendChild(link);
     document.getElementById('fale-tela-temas').style.display = 'none';
     document.getElementById('fale-tela-resposta').style.display = 'block';
   };
@@ -635,7 +685,7 @@
         '<div class="chat-hdr">',
           '<div class="chat-hdr-logo-row">',
             '<div class="chat-hdr-brand">',
-              '<img src="' + _base + 'images/logo.webp" alt="Logo" class="chat-hdr-logo-img">',
+              '<img src="images/logo.webp" alt="Logo" class="chat-hdr-logo-img">',
               '<div>',
                 '<div class="chat-hdr-logo-text">Ita Bot</div>',
                 '<div style="font-size:10px; opacity:0.8;">Assistente Virtual</div>',
@@ -712,29 +762,44 @@
     if (!container) return;
     var div = document.createElement('div');
     div.className = 'msg ' + tipo;
-    
-    var html = '';
+
     if (typeof conteudo === 'string') {
-      html = conteudo;
+      var text = document.createTextNode(conteudo);
+      div.appendChild(text);
     } else if (conteudo.answer) {
-      html = conteudo.answer;
-      
-      // Renderizar botões de link se existirem
+      div.appendChild(document.createTextNode(conteudo.answer));
+
       if (conteudo.linkText && conteudo.linkHref) {
-        html += '<div class="msg-links">';
-        html += '<a href="' + conteudo.linkHref + '" ' + (conteudo.external ? 'target="_blank" rel="noopener"' : '') + ' class="msg-link-btn">' + conteudo.linkText + '</a>';
-        if (conteudo.linkText2 && conteudo.linkHref2) {
-          html += '<a href="' + conteudo.linkHref2 + '" ' + (conteudo.external2 ? 'target="_blank" rel="noopener"' : '') + ' class="msg-link-btn secondary">' + conteudo.linkText2 + '</a>';
+        var links = document.createElement('div');
+        links.className = 'msg-links';
+        var link = document.createElement('a');
+        link.href = _safeLinkHref(conteudo.linkHref);
+        link.className = 'msg-link-btn';
+        if (conteudo.external) {
+          link.target = '_blank';
+          link.rel = 'noopener';
         }
-        html += '</div>';
+        link.textContent = conteudo.linkText;
+        links.appendChild(link);
+        if (conteudo.linkText2 && conteudo.linkHref2) {
+          var link2 = document.createElement('a');
+          link2.href = _safeLinkHref(conteudo.linkHref2);
+          link2.className = 'msg-link-btn secondary';
+          if (conteudo.external2) {
+            link2.target = '_blank';
+            link2.rel = 'noopener';
+          }
+          link2.textContent = conteudo.linkText2;
+          links.appendChild(link2);
+        }
+        div.appendChild(links);
       }
 
       if (conteudo.chips) {
         _itabotRenderizarChips(conteudo.chips);
       }
     }
-    
-    div.innerHTML = html;
+
     container.appendChild(div);
     container.scrollTop = container.scrollHeight;
   }
