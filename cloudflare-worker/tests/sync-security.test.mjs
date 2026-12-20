@@ -50,6 +50,38 @@ async function request(env, path, { method = 'GET', headers = {}, body } = {}) {
   return { status: res.status, json, headers: Object.fromEntries(res.headers.entries()) };
 }
 
+test('autenticação local com credenciais temporárias e sessão expirada', async () => {
+  const password = crypto.randomUUID();
+  const setupKey = crypto.randomUUID();
+  const env = createEnv({ ENVIRONMENT: 'local', SETUP_KEY: setupKey, ADMIN_USERNAME: 'missias123' });
+  const generated = await request(env, '/api/admin/generate-hash', {
+    method: 'POST',
+    body: { setup_key: setupKey, password },
+  });
+  assert.equal(generated.status, 200);
+  env.ADMIN_PASSWORD_RECORD = generated.json.ADMIN_PASSWORD_RECORD;
+
+  const login = (username, suppliedPassword, endpoint = '/api/admin/session') => request(env, endpoint, {
+    method: 'POST',
+    body: { username, password: suppliedPassword },
+  });
+  assert.equal((await login('usuario-incorreto', password)).status, 401);
+  assert.equal((await login('missias123', crypto.randomUUID())).status, 401);
+  assert.equal((await login('missias123', password)).status, 200);
+  const authenticated = await login('missias123', password, '/api/admin/auth');
+  assert.equal(authenticated.status, 200);
+  assert.ok(authenticated.json.token);
+
+  const sessionKey = `session:${authenticated.json.token}`;
+  const session = await env.RATE_KV.get(sessionKey, 'json');
+  session.expiresAt = Date.now() - 1000;
+  await env.RATE_KV.put(sessionKey, JSON.stringify(session));
+  const expired = await request(env, '/api/admin/sync/domains', {
+    headers: { 'X-Itap-Session-Token': authenticated.json.token },
+  });
+  assert.equal(expired.status, 401);
+});
+
 test('bloqueia leitura de sync domains sem audit:read', async () => {
   const env = createEnv();
   await env.RATE_KV.put('session:t1', JSON.stringify({ permissions: ['catalog:read'], expiresAt: Date.now() + 60000 }));

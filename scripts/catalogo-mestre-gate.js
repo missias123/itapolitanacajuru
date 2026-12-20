@@ -97,15 +97,28 @@ if (catalog && catalogAdapterSource) {
   check('sorvetes.preços não tem chave combinada legada', !Object.keys(prices).some((key) => /casquinha[_/]?copo|copo[_/]?casquinha/i.test(key)), Object.keys(prices));
 
   const expected = {
-    'sorvetes.casquinha.1_bola': { sku: 'SVM-CASK-01', nome: 'Casquinha', tamanho: '1 Bola', preco: 8 },
-    'sorvetes.casquinha.2_bolas': { sku: 'SVM-CASK-02', nome: 'Casquinha', tamanho: '2 Bolas', preco: 10 },
-    'sorvetes.casquinha.3_bolas': { sku: 'SVM-CASK-03', nome: 'Casquinha', tamanho: '3 Bolas', preco: 12 },
-    'sorvetes.copo.1_bola': { sku: 'SVM-COPO-01', nome: 'Copo', tamanho: '1 Bola', preco: 8 },
-    'sorvetes.copo.2_bolas': { sku: 'SVM-COPO-02', nome: 'Copo', tamanho: '2 Bolas', preco: 10 },
-    'sorvetes.copo.3_bolas': { sku: 'SVM-COPO-03', nome: 'Copo', tamanho: '3 Bolas', preco: 12 },
-    'sorvetes.copo_recheado.1_bola': { sku: 'SVM-CR-01', nome: 'Copo recheado', tamanho: '1 Bola', preco: 10 },
-    'sorvetes.copo_recheado.2_bolas': { sku: 'SVM-CR-02', nome: 'Copo recheado', tamanho: '2 Bolas', preco: 12 },
-    'sorvetes.copo_recheado.3_bolas': { sku: 'SVM-CR-03', nome: 'Copo recheado', tamanho: '3 Bolas', preco: 15 }
+    'sorvetes.casquinha.1_bola': { sku: 'SVM-CASK-01', nome: 'Casquinha', tamanho: '1 Bola', preco: 9 },
+    'sorvetes.casquinha.2_bolas': { sku: 'SVM-CASK-02', nome: 'Casquinha', tamanho: '2 Bolas', preco: 12 },
+    'sorvetes.casquinha.3_bolas': { sku: 'SVM-CASK-03', nome: 'Casquinha', tamanho: '3 Bolas', preco: 14 },
+    'sorvetes.copo.1_bola': { sku: 'SVM-COPO-01', nome: 'Copo', tamanho: '1 Bola', preco: 9 },
+    'sorvetes.copo.2_bolas': { sku: 'SVM-COPO-02', nome: 'Copo', tamanho: '2 Bolas', preco: 12 },
+    'sorvetes.copo.3_bolas': { sku: 'SVM-COPO-03', nome: 'Copo', tamanho: '3 Bolas', preco: 14 },
+    'sorvetes.copo_recheado.1_bola': { sku: 'SVM-CR-01', nome: 'Copo recheado', tamanho: '1 Bola', preco: 12 },
+    'sorvetes.copo_recheado.2_bolas': { sku: 'SVM-CR-02', nome: 'Copo recheado', tamanho: '2 Bolas', preco: 14 },
+    'sorvetes.copo_recheado.3_bolas': { sku: 'SVM-CR-03', nome: 'Copo recheado', tamanho: '3 Bolas', preco: 16 },
+    'sorvetes.cascão.1_bola': { sku: 'SVM-CS-01', nome: 'Cascão', tamanho: '1 Bola', preco: 12 },
+    'sorvetes.cascão.2_bolas': { sku: 'SVM-CS-02', nome: 'Cascão', tamanho: '2 Bolas', preco: 18 },
+    'sorvetes.cestinha.1_bola': { sku: 'SVM-CT-01', nome: 'Cestinha', tamanho: '1 Bola', preco: 14 },
+    'sorvetes.cestinha.2_bolas': { sku: 'SVM-CT-02', nome: 'Cestinha', tamanho: '2 Bolas', preco: 20 },
+    'sorvetes.cestinha.3_bolas': { sku: 'SVM-CT-03', nome: 'Cestinha', tamanho: '3 Bolas', preco: 24 },
+    'tacas.tradicionais.1': { sku: 'TAC-TRD-001', nome: 'Taça Colegial', tamanho: '', preco: 22 },
+    'tacas.tradicionais.2': { sku: 'TAC-TRD-002', nome: 'Taça Sundae', tamanho: '', preco: 25 },
+    'tacas.tradicionais.3': { sku: 'TAC-TRD-003', nome: 'Taça Banana Split', tamanho: '', preco: 28 },
+    'tacas.tradicionais.4': { sku: 'TAC-TRD-004', nome: 'Taça Universitário', tamanho: '', preco: 25 },
+    'tacas.tradicionais.5': { sku: 'TAC-TRD-005', nome: 'Taça Morango Split', tamanho: '', preco: 30 },
+    'tacas.tradicionais.6': { sku: 'TAC-TRD-006', nome: 'Taça Vaca Preta', tamanho: '', preco: 25 },
+    'tacas.tradicionais.7': { sku: 'TAC-TRD-007', nome: 'Taça Sundae com Nutela', tamanho: '', preco: 30 },
+    'tacas.tradicionais.8': { sku: 'TAC-TRD-008', nome: 'Taça Ula-Ula', tamanho: '', preco: 50 }
   };
 
   for (const [key, expectedRecord] of Object.entries(expected)) {

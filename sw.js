@@ -7,8 +7,8 @@
  * (ex.: itapolitana-v10 / assets-v10). O evento 'activate' apaga versões antigas.
  */
 
-const CACHE_NAME   = 'itapolitana-v11';
-const ASSETS_CACHE = 'assets-v11';
+const CACHE_NAME   = 'itapolitana-v13';
+const ASSETS_CACHE = 'assets-v13';
 
 const CRITICAL_ASSETS = [
   '/',

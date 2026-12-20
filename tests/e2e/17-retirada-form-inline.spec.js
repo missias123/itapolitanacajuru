@@ -7,7 +7,7 @@ const CART_SEED = JSON.stringify([{
   size: '2 Bolas',
   category: 'Sorvetes de massa',
   type: 'produto',
-  price: 10,
+  price: 12,
   flavors: [{ name: 'Abacaxi Suíço' }, { name: 'Amarena' }],
   flavorPreferences: [],
   flavorDistribution: '',
