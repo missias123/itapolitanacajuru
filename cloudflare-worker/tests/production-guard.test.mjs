@@ -30,8 +30,8 @@ const worker = await import(workerPath);
 // ──────────────────────────────────────────────────────────────────────────────
 
 const TEST_SETUP_KEY = 'setup-key-teste-nao-real-1234567890';
-const TEST_ADMIN_USERNAME = 'missiasdoval';
-const TEST_ADMIN_USERNAME_LEGACY_ALIAS = 'misssiasdoval';
+const TEST_ADMIN_USERNAME = 'missias123';
+const TEST_ADMIN_USERNAME_LEGACY_ALIAS = 'missiasdoval';
 
 /**
  * Cria um mock de RATE_KV que simula comportamento stateful mínimo.

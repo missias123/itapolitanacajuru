@@ -418,12 +418,16 @@ function normalizeAdminUsername(value) {
 }
 
 function getAllowedAdminUsernames(env) {
-  const primary = normalizeAdminUsername(env.ADMIN_USERNAME || 'missiasdoval');
+  const primary = normalizeAdminUsername(env.ADMIN_USERNAME || 'missias123');
   const configuredAliases = sanitizeString(env.ADMIN_USERNAME_ALIASES || '', 500)
     .split(',')
     .map((entry) => normalizeAdminUsername(entry))
     .filter(Boolean);
-  const legacyAliases = primary === 'missiasdoval' ? ['misssiasdoval'] : [];
+  const legacyAliases = primary === 'missias123'
+    ? ['missiasdoval', 'misssiasdoval']
+    : primary === 'missiasdoval'
+      ? ['misssiasdoval']
+      : [];
   return new Set([primary, ...configuredAliases, ...legacyAliases].filter(Boolean));
 }
 
