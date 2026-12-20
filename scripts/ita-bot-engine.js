@@ -72,9 +72,9 @@
       'vegano':        '\ud83c\udf3f Para informa\u00e7\u00f5es sobre op\u00e7\u00f5es veganas, entre em contato pelo WhatsApp: (16) 99606-2046.',
       'lactose':       '\ud83c\udf3f Para op\u00e7\u00f5es sem lactose, fale pelo WhatsApp: (16) 99606-2046.',
       'alergia':       '\u26a0\ufe0f Para d\u00favidas sobre alergia ou intoler\u00e2ncia aliment\u00e2r, fale diretamente com nossa equipe: (16) 99606-2046.',
-      'preço':         '\ud83d\udcb0 Sorvetes a partir de R$ 8,00 \u00b7 Milkshakes a partir de R$ 18,00 \u00b7 A\u00e7a\u00ed a partir de R$ 15,00.',
-      'preços':        '\ud83d\udcb0 Sorvetes a partir de R$ 8,00 \u00b7 Milkshakes a partir de R$ 18,00 \u00b7 A\u00e7a\u00ed a partir de R$ 15,00.',
-      'quanto':        '\ud83d\udcb0 Sorvetes a partir de R$ 8,00 \u00b7 Milkshakes a partir de R$ 18,00 \u00b7 A\u00e7a\u00ed a partir de R$ 15,00 \u00b7 Picol\u00e9s a partir de R$ 2,50.',
+      'preço':         function(){ return _resumoPrecosRapido(false); },
+      'preços':        function(){ return _resumoPrecosRapido(false); },
+      'quanto':        function(){ return _resumoPrecosRapido(true); },
       'pagamento':     '\ud83d\udcb3 Aceitamos Dinheiro, Pix, Cart\u00e3o de D\u00e9bito e Cr\u00e9dito. Encomendas exigem pagamento antecipado.',
       'pix':           '\ud83d\udcb3 Sim! Aceitamos Pix. Para encomendas, pagamento via Pix antecipado.',
       'cartão':        '\ud83d\udcb3 Sim! Aceitamos cart\u00e3o de d\u00e9bito e cr\u00e9dito. Tamb\u00e9m Pix e dinheiro.',
@@ -82,10 +82,10 @@
       'atacado':       '\ud83d\udce6 Picol\u00e9s no atacado: m\u00ednimo 100 un., prazo de 3 dias \u00fateis, pagamento antecipado. (16) 99606-2046.',
       'prazo':         '\ud83d\udce6 O prazo m\u00ednimo para encomendas \u00e9 de 3 dias \u00fateis ap\u00f3s confirma\u00e7\u00e3o e pagamento.',
       'torta':         '\ud83c\udf82 Torta de Sorvete R$ 110 com at\u00e9 3 sabores. Encomende com 3 dias de anteced\u00eancia!',
-      'caixa':         '\ud83c\udf66 Caixas de 5L (a partir de R$ 115) e 10L (a partir de R$ 165) com 2 ou 3 sabores. Perfeito para festas!',
+      'caixa':         function(){ var cx5=_minActiveSkuPrice('caixas.cx5l'); var cx10=_minActiveSkuPrice('caixas.cx10l'); if(cx5!=null&&cx10!=null)return '\ud83c\udf66 Caixas de 5L (a partir de R$ '+_formatMoneyInt(cx5)+') e 10L (a partir de R$ '+_formatMoneyInt(cx10)+') com 2 ou 3 sabores. Perfeito para festas!'; return '\ud83c\udf66 Consulte as caixas de 5L e 10L no card\u00e1pio atualizado.'; },
       'isopor':        '\ud83c\udf66 Is\u00f3pores para viagem: 4 bolas (R$ 25), 7 bolas (R$ 35), 9 bolas (R$ 45), 12 bolas (R$ 55).',
-      'taça':          '\ud83c\udf68 Ta\u00e7as especiais: Colegial R$ 20, Sundae R$ 23, Banana Split R$ 25, Ula-Ula R$ 48 e muito mais!',
-      'sundae':        '\ud83c\udf68 Sundae R$ 23,00 e Sundae com Nutela R$ 28,00.',
+      'taça':          function(){ var p=_tacasTradicionaisPrecos(); return '\ud83c\udf68 Ta\u00e7as especiais: Colegial R$ '+_formatMoneyInt(p.colegial)+', Sundae R$ '+_formatMoneyInt(p.sundae)+', Banana Split R$ '+_formatMoneyInt(p.banana_split)+', Ula-Ula R$ '+_formatMoneyInt(p.ula_ula)+' e muito mais!'; },
+      'sundae':        function(){ var p=_tacasTradicionaisPrecos(); return '\ud83c\udf68 Sundae R$ '+_formatMoneyCents(p.sundae)+' e Sundae com Nutela R$ '+_formatMoneyCents(p.sundae_nutela)+'.'; },
       'brownie':       '\ud83e\udd6e Brownie com Sorvete: 1 bola R$ 20 \u00b7 2 bolas R$ 25.',
       'fondue':        '\ud83e\udd6e Fondue de Sorvete R$ 25. Perfeito para compartilhar!',
       'evento':        '\ud83c\udfaa Temos Carrinho para Eventos! Consulte pelo WhatsApp: (16) 99606-2046.',
@@ -165,19 +165,136 @@
       return legacy.map(function (item) { return typeof item === 'string' ? item : (item && item.nome); }).filter(Boolean);
     }
 
+    var RESPOSTAS_DINAMICAS_PROTEGIDAS = new Set(['taca', 'tacas', 'sundae']);
+
+    function _catalogMaster() {
+      return _prodData && _prodData.cadastro_skus && _prodData.cadastro_skus.por_chave
+        ? _prodData.cadastro_skus.por_chave
+        : null;
+    }
+
+    function _masterPriceByKey(key, fallback) {
+      var master = _catalogMaster();
+      var raw = master && master[key] ? master[key] : null;
+      if (raw && raw.preco != null && raw.preco !== '' && raw.ativo !== false && raw.disponivel !== false) {
+        var parsed = Number(raw.preco);
+        if (Number.isFinite(parsed)) return parsed;
+      }
+      return null;
+    }
+
+    function _formatMoneyInt(value) {
+      var parsed = Number(value);
+      return Number.isFinite(parsed) ? String(Math.round(parsed)) : '0';
+    }
+
+    function _formatMoneyCents(value) {
+      return Number(value).toFixed(2).replace('.', ',');
+    }
+
+    function _tacasTradicionaisPrecos() {
+      var trad = (_prodData && _prodData.tacas && _prodData.tacas.tradicionais) ? _prodData.tacas.tradicionais : {};
+      function _fallback(nome, padrao) {
+        var val = trad && trad[nome];
+        var parsed = Number(val);
+        return Number.isFinite(parsed) ? parsed : padrao;
+      }
+      return {
+        colegial: _masterPriceByKey('tacas.tradicionais.1', _fallback('Colegial', 22)),
+        sundae: _masterPriceByKey('tacas.tradicionais.2', _fallback('Sundae', 25)),
+        banana_split: _masterPriceByKey('tacas.tradicionais.3', _fallback('Banana Split', 28)),
+        universitario: _masterPriceByKey('tacas.tradicionais.4', _fallback('Universitário', 25)),
+        morango_split: _masterPriceByKey('tacas.tradicionais.5', _fallback('Morango Split', 30)),
+        vaca_preta: _masterPriceByKey('tacas.tradicionais.6', _fallback('Vaca Preta', 25)),
+        sundae_nutela: _masterPriceByKey('tacas.tradicionais.7', _fallback('Sundae com Nutela', 30)),
+        ula_ula: _masterPriceByKey('tacas.tradicionais.8', _fallback('Ula-Ula', 50))
+      };
+    }
+
+    function _minActiveSkuPrice(prefix) {
+      var master = _catalogMaster();
+      if (!master) return null;
+      var values = Object.keys(master).filter(function (key) { return key.indexOf(prefix) === 0; }).map(function (key) {
+        var record = master[key] || {};
+        if (record.preco == null || record.preco === '') return null;
+        var price = Number(record.preco);
+        if (!Number.isFinite(price)) return null;
+        if (record.ativo === false || record.disponivel === false) return null;
+        return price;
+      }).filter(function (value) { return value !== null; });
+      if (!values.length) return null;
+      return Math.min.apply(null, values);
+    }
+
+    function _minNumericValue(table) {
+      if (!table || typeof table !== 'object') return null;
+      var values = Object.values(table).filter(function (value) { return value != null && value !== ''; }).map(function (value) { return Number(value); }).filter(function (value) { return Number.isFinite(value); });
+      if (!values.length) return null;
+      return Math.min.apply(null, values);
+    }
+
+    function _minAcaiFromCategorias(acaiNode) {
+      var categorias = acaiNode && Array.isArray(acaiNode.categorias) ? acaiNode.categorias : [];
+      var values = categorias
+        .flatMap(function (categoria) { return categoria && Array.isArray(categoria.produtos) ? categoria.produtos : []; })
+        .map(function (produto) {
+          if (!produto || typeof produto !== 'object') return NaN;
+          if (produto.preco != null && produto.preco !== '') return Number(produto.preco);
+          if (produto.preço != null && produto.preço !== '') return Number(produto.preço);
+          return NaN;
+        })
+        .filter(function (value) { return Number.isFinite(value); });
+      if (!values.length) return null;
+      return Math.min.apply(null, values);
+    }
+
+    function _minPicoleVarejo(picolesNode) {
+      if (!picolesNode || typeof picolesNode !== 'object') return null;
+      var values = Object.values(picolesNode).map(function (item) {
+        if (!item || typeof item !== 'object') return NaN;
+        if (item.preço_varejo != null && item.preço_varejo !== '') return Number(item.preço_varejo);
+        if (item.preco_varejo != null && item.preco_varejo !== '') return Number(item.preco_varejo);
+        return NaN;
+      }).filter(function (value) { return Number.isFinite(value); });
+      if (!values.length) return null;
+      return Math.min.apply(null, values);
+    }
+
+    function _formatCurrency(value) {
+      return Number(value).toFixed(2).replace('.', ',');
+    }
+
+    function _resumoPrecosRapido(withPicoles) {
+      var sorveteMin = _minActiveSkuPrice('sorvetes.');
+      var milkshakeMin = _minActiveSkuPrice('milkshake.');
+      var acaiNode = _prodData ? (_prodData['açaí'] || _prodData.acai) : null;
+      var acaiMin = _minAcaiFromCategorias(acaiNode);
+      var picoleMin = _prodData && (_prodData.picolés || _prodData.picoles) ? _minPicoleVarejo(_prodData.picolés || _prodData.picoles) : null;
+      var parts = [];
+      if (sorveteMin != null) parts.push('Sorvetes a partir de R$ ' + _formatCurrency(sorveteMin));
+      if (milkshakeMin != null) parts.push('Milkshakes a partir de R$ ' + _formatCurrency(milkshakeMin));
+      if (acaiMin != null) parts.push('Açaí a partir de R$ ' + _formatCurrency(acaiMin));
+      if (withPicoles && picoleMin != null) parts.push('Picolés a partir de R$ ' + _formatCurrency(picoleMin));
+      if (!parts.length) return '💰 Consulte o cardápio completo para ver os preços atualizados.';
+      return '💰 ' + parts.join(' · ') + '.';
+    }
+
     function _respSorvetes() {
       var sabores = _saboresMassa();
-      var precos  = (_prodData && _prodData.sorvetes) ? (_prodData.sorvetes.precos || _prodData.sorvetes.preços || null) : null;
       var n    = sabores.length || 39;
       var prev = sabores.length > 0
         ? sabores.slice(0, 8).join(', ') + ' e mais ' + (sabores.length - 8) + '...'
         : 'Chocolate, Nutella, Morango Trufado, Pistache, Kinder Ovo (choc. branco) e mais!';
-      var casquinha = (precos && precos.casquinha) ? precos.casquinha : null;
-      var copo = (precos && precos.copo) ? precos.copo : null;
-      var pMinCasquinha = casquinha && casquinha['1 Bola'] != null ? 'R$ ' + casquinha['1 Bola'].toFixed(2).replace('.', ',') : 'R$ 8,00';
-      var pMinCopo = copo && copo['1 Bola'] != null ? 'R$ ' + copo['1 Bola'].toFixed(2).replace('.', ',') : 'R$ 8,00';
+      var minCasquinha = _minActiveSkuPrice('sorvetes.casquinha.');
+      var minCopo = _minActiveSkuPrice('sorvetes.copo.');
+      var linhaPrecos = [];
+      if (minCasquinha != null) linhaPrecos.push('casquinha R$ ' + _formatCurrency(minCasquinha));
+      if (minCopo != null) linhaPrecos.push('copo R$ ' + _formatCurrency(minCopo));
+      var detalhePrecos = linhaPrecos.length
+        ? '💰 A partir de: ' + linhaPrecos.join(' · ') + '.'
+        : '💰 Consulte o cardápio para ver os preços atualizados das variações.';
       return {
-        answer: '\ud83c\udf66 Temos ' + n + ' sabores Sorvete Itapolitana!\n\n\u2728 Destaques: ' + prev + '\n\n\ud83d\udcb0 1 bola: casquinha ' + pMinCasquinha + ' · copo ' + pMinCopo + '.\nVer card\u00e1pio completo e fazer pedido:',
+        answer: '\ud83c\udf66 Temos ' + n + ' sabores Sorvete Itapolitana!\n\n\u2728 Destaques: ' + prev + '\n\n' + detalhePrecos + '\nVer card\u00e1pio completo e fazer pedido:',
         linkText: '\ud83c\udf66 Ver todos os sabores',
         linkHref: 'encomendas.html',
         chips: ['\ud83e\uddd0 Pre\u00e7os de sorvete', '\ud83e\uddc2 Caixas para festas', '\ud83c\udf78 Milkshakes', '\ud83e\uded0 A\u00e7a\u00ed']
@@ -218,12 +335,16 @@
     }
 
     function _respTacas() {
-      var trad = (_prodData && _prodData.tacas && _prodData.tacas.tradicionais) ? _prodData.tacas.tradicionais : null;
-      var lista = trad
-        ? Object.keys(trad).slice(0, 5).map(function (k) { return k + ' R$ ' + trad[k].toFixed(2).replace('.', ','); }).join('\n')
-        : 'Colegial R$ 20 \u00b7 Sundae R$ 23 \u00b7 Banana Split R$ 25 \u00b7 Universit\u00e1rio R$ 23 \u00b7 Ula-Ula R$ 48';
+      var p = _tacasTradicionaisPrecos();
+      var lista = [
+        'Colegial R$ ' + _formatMoneyInt(p.colegial),
+        'Sundae R$ ' + _formatMoneyInt(p.sundae),
+        'Banana Split R$ ' + _formatMoneyInt(p.banana_split),
+        'Universitário R$ ' + _formatMoneyInt(p.universitario),
+        'Morango Split R$ ' + _formatMoneyInt(p.morango_split)
+      ].join('\n');
       return {
-        answer: '\ud83c\udf68 Ta\u00e7as e Sobremesas!\n\n\u2728 Ta\u00e7as tradicionais:\n' + lista + '\n\n\ud83c\udf6b Ta\u00e7as sujas (Prest\u00edgio, Bis, Kit Kat, Sonho de Valsa) \u2014 R$ 42-45\n\n\ud83e\udd82 Tamb\u00e9m: Brownie R$ 20, Fondue R$ 25, Petit G\u00e2teau R$ 20, Torta de Sorvete R$ 110',
+        answer: '\ud83c\udf68 Ta\u00e7as e Sobremesas!\n\n\u2728 Ta\u00e7as tradicionais:\n' + lista + '\n\n\ud83d\udc51 Destaques: Sundae com Nutela R$ ' + _formatMoneyInt(p.sundae_nutela) + ' \u00b7 Ula-Ula R$ ' + _formatMoneyInt(p.ula_ula) + '\n\n\ud83c\udf6b Ta\u00e7as sujas (Prest\u00edgio, Bis, Kit Kat, Sonho de Valsa) \u2014 R$ 42-45\n\n\ud83e\udd82 Tamb\u00e9m: Brownie R$ 20, Fondue R$ 25, Petit G\u00e2teau R$ 20, Torta de Sorvete R$ 110',
         linkText: '\ud83c\udf68 Ver card\u00e1pio completo',
         linkHref: 'encomendas.html',
         chips: ['\ud83c\udf66 Sorvetes', '\ud83e\uded0 A\u00e7a\u00ed', '\ud83c\udf78 Milkshakes']
@@ -232,10 +353,11 @@
 
     function _respMilkshake() {
       var mk   = (_prodData && _prodData.milkshake && _prodData.milkshake.tradicional) ? _prodData.milkshake.tradicional : null;
-      var pMin = (mk && mk['300ml'] != null) ? 'R$ ' + mk['300ml'].toFixed(2).replace('.', ',') : 'R$ 18,00';
+      var p300 = (mk && mk['300ml'] != null) ? 'R$ ' + mk['300ml'].toFixed(2).replace('.', ',') : 'R$ 16,00';
       var pMax = (mk && mk['750ml'] != null) ? 'R$ ' + mk['750ml'].toFixed(2).replace('.', ',') : 'R$ 30,00';
+      var resumo = 'Tradicional: 300ml ' + p300 + ' · 400ml R$ 22 · 500ml R$ 24 · 750ml ' + pMax;
       return {
-        answer: '\ud83e\udd64 Milkshakes em copo transparente com tampa bolha!\n\nTradicional: 300ml ' + pMin + ' \u00b7 400ml R$ 22 \u00b7 500ml R$ 24 \u00b7 750ml ' + pMax + '\nTop: 360ml R$ 22 \u00b7 600ml R$ 26\n\n\u2795 Adicional Ovomaltine R$ 3,00!',
+        answer: '\ud83e\udd64 Milkshakes em copo transparente com tampa bolha!\n\n' + resumo + '\nTop: 360ml R$ 22 \u00b7 600ml R$ 26\n\n\u2795 Adicional Ovomaltine R$ 3,00!',
         linkText: '\ud83e\udd64 Ver card\u00e1pio',
         linkHref: 'encomendas.html',
         chips: ['\ud83c\udf66 Sorvetes', '\ud83e\uded0 A\u00e7a\u00ed', '\ud83c\udf68 Ta\u00e7as']
@@ -243,8 +365,13 @@
     }
 
     function _respEncomendas() {
+      var cx5 = _minActiveSkuPrice('caixas.cx5l');
+      var cx10 = _minActiveSkuPrice('caixas.cx10l');
+      var linhasCaixas = cx5 != null && cx10 != null
+        ? '\ud83e\uddc8 Caixa 5L a partir de R$ ' + _formatMoneyInt(cx5) + '\n\ud83e\uddc8 Caixa 10L a partir de R$ ' + _formatMoneyInt(cx10)
+        : '\ud83e\uddc8 Consulte os pre\u00e7os atuais das caixas no card\u00e1pio';
       return {
-        answer: '\ud83d\udce6 Encomendas e Festas!\n\nO processo \u00e9 simples:\n1\ufe0f\u20e3 Escolha os produtos no site\n2\ufe0f\u20e3 Pague antecipado (Pix, cart\u00e3o ou dinheiro)\n3\ufe0f\u20e3 Retire na loja em 3 dias \u00fateis\n\n\ud83e\udd82 Op\u00e7\u00f5es:\n\ud83c\udf82 Torta de Sorvete R$ 110 (at\u00e9 3 sabores)\n\ud83e\uddc8 Caixa 5L a partir de R$ 115\n\ud83e\uddc8 Caixa 10L a partir de R$ 165\n\ud83c\udf60 Picol\u00e9s atacado (m\u00edn. 100 un.)\n\ud83d\udedc Carrinho para Eventos (consulte)',
+        answer: '\ud83d\udce6 Encomendas e Festas!\n\nO processo \u00e9 simples:\n1\ufe0f\u20e3 Escolha os produtos no site\n2\ufe0f\u20e3 Pague antecipado (Pix, cart\u00e3o ou dinheiro)\n3\ufe0f\u20e3 Retire na loja em 3 dias \u00fateis\n\n\ud83e\udd82 Op\u00e7\u00f5es:\n\ud83c\udf82 Torta de Sorvete R$ 110 (at\u00e9 3 sabores)\n' + linhasCaixas + '\n\ud83c\udf60 Picol\u00e9s atacado (m\u00edn. 100 un.)\n\ud83d\udedc Carrinho para Eventos (consulte)',
         linkText: '\ud83d\udce6 Fazer encomenda online',
         linkHref: 'encomendas.html',
         chips: ['\ud83d\udcac Falar no WhatsApp', '\ud83c\udf66 Ver card\u00e1pio']
@@ -670,6 +797,7 @@
        */
       mergeRespostas: function (tag, texto) {
         var chave = _norm(tag);
+        if (RESPOSTAS_DINAMICAS_PROTEGIDAS.has(chave)) return;
         if (typeof RESPOSTAS[chave] !== 'function') {
           RESPOSTAS[chave] = texto;
         }

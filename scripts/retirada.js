@@ -15,12 +15,21 @@
   const RETIRADA_CLOSED_MESSAGE = 'Após 20h00, não dá para abrir novo pedido de retirada hoje.';
   // Regra exclusiva do Peça e retire: o cadastro mestre e Encomendas não são alterados.
   const RETIRADA_SKUS_OCULTOS = new Set(['SOB-009']);
+  const RETIRADA_SKUS_PRECO_FIXO = new Set([
+    'SVM-CASK-01', 'SVM-CASK-02', 'SVM-CASK-03',
+    'SVM-COPO-01', 'SVM-COPO-02', 'SVM-COPO-03',
+    'SVM-CR-01', 'SVM-CR-02', 'SVM-CR-03',
+    'SVM-CS-01', 'SVM-CS-02',
+    'SVM-CT-01', 'SVM-CT-02', 'SVM-CT-03',
+    'TAC-TRD-001', 'TAC-TRD-002', 'TAC-TRD-003', 'TAC-TRD-004',
+    'TAC-TRD-005', 'TAC-TRD-006', 'TAC-TRD-007', 'TAC-TRD-008'
+  ]);
   const BOLO_COPO_CREMES = ['Creme de Leite Ninho', 'Creme de Nutela'];
   const FONDUE_FRUTAS = ['Morango', 'Banana', 'Uva'];
   const FONDUE_CREMES = ['Nutella', 'Creme de Ninho'];
   const FONDUE_GULOSEIMAS = ['Marshmallow', 'Canudinho Wafer'];
   const emptyFondueChoices = () => ({ frutas: {}, cremes: {}, guloseimas: {} });
-  const state = { data: null, catalog: [], cart: loadCart(), flavorProduct: null, popsicleGroup: null, popsicleSelections: {}, selectedFlavors: [], flavorCounts: {}, flavorPreferences: [], activeFlavorPreference: 0, boxAddOnCounts: {}, acaiDoubleChoices: {}, includedCustomizationChoices: {}, serviceMode: '', containerType: '', cakeChoice: '', creamChoice: '', fondueChoices: emptyFondueChoices(), query: '', activeSectionId: '', lastCatalogSku: null, lastCatalogViewport: null, lastFlavorGuideKey: '', sendingOrder: false };
+  const state = { data: null, catalog: [], cart: loadCart(), flavorProduct: null, popsicleGroup: null, popsicleSelections: {}, selectedFlavors: [], flavorCounts: {}, flavorPreferences: [], activeFlavorPreference: 0, boxAddOnCounts: {}, acaiDoubleChoices: {}, includedCustomizationChoices: {}, serviceMode: '', containerType: '', cakeChoice: '', creamChoice: '', fondueChoices: emptyFondueChoices(), query: '', activeSectionId: '', lastCatalogSku: null, lastCatalogViewport: null, lastFlavorGuideKey: '', sendingOrder: false, validatingPrices: false, cartPriceSyncNotice: '' };
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const money = (value) => `R$ ${Number(value || 0).toFixed(2).replace('.', ',')}`;
@@ -41,6 +50,114 @@
   function loadCart() { try { return normalizeCart(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch { return []; } }
   function saveCart() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cart)); }
   function announce(message) { $('#live-region').textContent = message; }
+  function showCartPriceSyncNotice(message) {
+    state.cartPriceSyncNotice = String(message || '').trim();
+    const dialogNode = $('#cart-price-sync-notice-dialog');
+    const pageNode = $('#cart-price-sync-notice');
+    if (!state.cartPriceSyncNotice) {
+      if (dialogNode) dialogNode.hidden = true;
+      if (pageNode) pageNode.hidden = true;
+      return;
+    }
+    let node = $('#cart-price-sync-notice');
+    if (!node) {
+      node = document.createElement('p');
+      node.id = 'cart-price-sync-notice';
+      node.className = 'catalog-feedback';
+      const target = $('#loading')?.parentElement || $('.catalog') || $('main') || document.body;
+      target?.insertBefore(node, target.firstChild || null);
+    }
+    node.textContent = state.cartPriceSyncNotice;
+    node.hidden = false;
+    const dialogBody = $('#cart-dialog .dialog__body');
+    let dialogNotice = $('#cart-price-sync-notice-dialog');
+    if (!dialogNotice && dialogBody) {
+      dialogNotice = document.createElement('p');
+      dialogNotice.id = 'cart-price-sync-notice-dialog';
+      dialogNotice.className = 'catalog-feedback';
+      dialogBody.insertBefore(dialogNotice, dialogBody.firstChild || null);
+    }
+    if (dialogNotice) {
+      dialogNotice.textContent = state.cartPriceSyncNotice;
+      dialogNotice.hidden = false;
+    }
+  }
+  function extractTargetMasterSkuPrices(data) {
+    const records = data?.cadastro_skus?.por_chave;
+    if (!records || typeof records !== 'object') return new Map();
+    const prices = new Map();
+    Object.values(records).forEach((entry) => {
+      if (!entry || !RETIRADA_SKUS_PRECO_FIXO.has(entry.sku)) return;
+      if (entry.ativo === false || entry.disponivel === false) return;
+      if (entry.preco == null || entry.preco === '') return;
+      const price = Number(entry.preco);
+      if (!Number.isFinite(price)) return;
+      prices.set(entry.sku, price);
+    });
+    return prices;
+  }
+  function refreshCartTargetSkuPrices(cart, data) {
+    const source = extractTargetMasterSkuPrices(data);
+    if (!source.size) return { cart, changed: [] };
+    const changed = [];
+    const next = (Array.isArray(cart) ? cart : []).map((item) => {
+      if (!item || !RETIRADA_SKUS_PRECO_FIXO.has(item.sku)) return item;
+      const nextPrice = source.get(item.sku);
+      if (!Number.isFinite(nextPrice)) return item;
+      const currentPrice = Number(item.price);
+      if (Number.isFinite(currentPrice) && Math.abs(currentPrice - nextPrice) < 0.0001) return item;
+      changed.push({ sku: item.sku, from: Number.isFinite(currentPrice) ? currentPrice : null, to: nextPrice });
+      return { ...item, price: nextPrice };
+    });
+    return { cart: next, changed };
+  }
+  function validateCartTargetSkuPrices(cart, data) {
+    const targetItems = (Array.isArray(cart) ? cart : []).filter((item) => item && RETIRADA_SKUS_PRECO_FIXO.has(item.sku));
+    if (!targetItems.length) return { ok: true, missing: [], mismatched: [] };
+    const source = extractTargetMasterSkuPrices(data);
+    if (!source.size) return { ok: false, missing: [...new Set(targetItems.map((item) => item.sku))], mismatched: [] };
+    const missing = [];
+    const mismatched = [];
+    targetItems.forEach((item) => {
+      const expected = source.get(item.sku);
+      if (!Number.isFinite(expected)) {
+        missing.push(item.sku);
+        return;
+      }
+      const current = Number(item.price);
+      if (!Number.isFinite(current) || Math.abs(current - expected) >= 0.0001) mismatched.push(item.sku);
+    });
+    return { ok: !missing.length && !mismatched.length, missing: [...new Set(missing)], mismatched: [...new Set(mismatched)] };
+  }
+  function buildCartTargetPriceValidationError(result) {
+    if (!result || result.ok) return '';
+    const parts = [];
+    if (result.missing?.length) parts.push(`preço indisponível no cadastro: ${result.missing.join(', ')}`);
+    if (result.mismatched?.length) parts.push(`preço desatualizado: ${result.mismatched.join(', ')}`);
+    return `Não foi possível validar os preços atualizados de alguns itens do seu carrinho (${parts.join(' · ')}). Atualize e tente novamente.`;
+  }
+  function cartPriceSyncNoticeMessage(changed) {
+    if (!Array.isArray(changed) || !changed.length) return '';
+    const skus = [...new Set(changed.map((entry) => entry.sku))];
+    return `Atualizamos ${changed.length} item(ns) do seu carrinho com os preços atuais do cardápio (${skus.join(', ')}).`;
+  }
+  async function ensureCartTargetPricesValidated() {
+    const before = validateCartTargetSkuPrices(state.cart, state.data);
+    if (before.ok) return { ok: true, message: '' };
+    const synced = await syncCatalog({ force: true });
+    if (!synced) {
+      return { ok: false, message: 'Não foi possível validar os preços atualizados do cardápio agora. Confira sua conexão e tente novamente.' };
+    }
+    function setSubmitPending(active, text = '') {
+      const submit = $('#final-submit');
+      if (!submit) return;
+      submit.disabled = Boolean(active);
+      submit.setAttribute('aria-disabled', active ? 'true' : 'false');
+      if (active && text) submit.textContent = text;
+    }
+    const after = validateCartTargetSkuPrices(state.cart, state.data);
+    return { ok: after.ok, message: after.ok ? '' : buildCartTargetPriceValidationError(after) };
+  }
   function setOrderStage(stage) { $$('[data-order-step]').forEach((item) => item.classList.toggle('is-current', Number(item.dataset.orderStep) === Number(stage))); }
   function openDialog(id) { const dialog = document.getElementById(id); if (dialog && !dialog.open) dialog.showModal(); }
   function closeDialog(id) { const dialog = document.getElementById(id); if (dialog?.open) dialog.close(); }
@@ -764,6 +881,7 @@
   function renderCartSummary() { const bar = $('#summary-bar'); const count = totalItems(); bar.classList.toggle('is-visible', count > 0); $('#summary-small').textContent = count ? `${count} item${count !== 1 ? 's' : ''} selecionado${count !== 1 ? 's' : ''}` : 'Seu pedido está vazio'; $('#summary-large').textContent = count ? `Ver pedido · ${money(total())}` : `Ver pedido · ${money(0)}`; if (typeof syncGuidedForm === 'function') syncGuidedForm(); }
   function renderCart() {
     const list = $('#cart-list'); list.innerHTML = '';
+    showCartPriceSyncNotice(state.cartPriceSyncNotice);
     if (!state.cart.length) { list.innerHTML = '<div class="empty-state">Seu pedido ainda está vazio. Volte e escolha os produtos que deseja retirar.</div>'; $('#cart-breakdown').innerHTML = `<div><span>Total dos produtos</span><span>${money(0)}</span></div><div><span>Complementos</span><span>${money(0)}</span></div><div><span>Embalagens para viagem</span><span>${money(0)}</span></div>`; $('#cart-total').textContent = money(0); syncPickupDateConstraint(); return; }
     state.cart.forEach((item) => {
       const row = document.createElement('article'); row.className = 'cart-item';
@@ -836,7 +954,8 @@
     const accept = $('#accept-wrap'); accept.classList.toggle('is-attention', notesValid && !accepted); accept.classList.toggle('is-checked', accepted);
     const previous = formFlow.visibleStep; formFlow.visibleStep = visibleStep; formFlow.ready = formReady;
     syncCascadeFocus(visibleStep);
-    if (formReady || visibleStep > previous) clearFormError();
+    const priceValidationMessage = /Atualizando preços|Preços atualizados|Não foi possível validar os preços/i.test($('#form-error')?.textContent || '');
+    if ((formReady || visibleStep > previous) && !priceValidationMessage) clearFormError();
     if (scroll && visibleStep > previous) scrollToFormStep(visibleStep);
   }
   function validPickupTime(value) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(value || '') && value >= RETIRADA_MIN_TIME && value <= RETIRADA_MAX_TIME; }
@@ -1011,17 +1130,80 @@
     );
     return lines.join('\n');
   }
-  function submitOrder(event) { event.preventDefault(); if (state.sendingOrder) return; clearFormError(); normalizePickupTimeField(); syncGuidedForm(); if (!formFlow.ready) return showFormError('Complete as etapas na ordem indicada antes de enviar.'); if (!retiradaAberta()) { window.ItapHorarioPedidos?.aviso('retirada'); return showFormError(window.ItapHorarioPedidos?.textoAviso('retirada') || RETIRADA_SITE_WINDOW_MESSAGE); } const form = Object.fromEntries(new FormData(event.currentTarget).entries()); form.horario = normalizePickupTimeValue(form.horario); if (!state.cart.length) return showFormError('Escolha pelo menos um produto antes de enviar.'); if (!form.nome?.trim()) return showFormError('Informe o nome de quem vai retirar.'); if (!validatePhone(form.telefone || '')) return showFormError('Digite somente o número do celular após o DDD 16.'); if (!validPickupTime(form.horario)) return showFormError(`Escolha um horário de retirada entre ${RETIRADA_MIN_TIME.replace(':', 'h')} e ${RETIRADA_MAX_TIME.replace(':', 'h')} (Brasília).`); if (hasCakeProductionLead()) { if (!form.data_retirada) return showFormError('Para encomenda de torta ou caixa grande, escolha a data desejada para retirar.'); if (!validCakeLeadTime(form.data_retirada, form.horario)) return showFormError('Encomendas de torta e caixa grande precisam de pelo menos 48 horas de antecedência pelo horário de Brasília.'); } else if (!validCommonLeadTime(form.horario)) { syncPickupTimeValidation(); $('#pickup-time')?.focus(); return showFormError(pickupTimeMessage()); } if (!form.aceite) return showFormError('Leia e marque o aceite das regras antes de enviar.'); setOrderStage(3); const text = buildMessage(form); state.sendingOrder = true; const submit = $('#final-submit'); if (submit) { submit.disabled = true; submit.setAttribute('aria-disabled', 'true'); submit.textContent = 'Abrindo WhatsApp...'; } announce('Abrindo WhatsApp para confirmar o envio da solicitação de retirada.'); window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); window.setTimeout(() => { state.sendingOrder = false; syncGuidedForm(); announce('Envio liberado novamente para ajustes, se necessário.'); }, 2500); }
+  function submitOrder(event) {
+    event.preventDefault();
+    if (state.sendingOrder || state.validatingPrices) return;
+    clearFormError();
+    normalizePickupTimeField();
+    syncGuidedForm();
+    if (!formFlow.ready) return showFormError('Complete as etapas na ordem indicada antes de enviar.');
+    if (!retiradaAberta()) {
+      window.ItapHorarioPedidos?.aviso('retirada');
+      return showFormError(window.ItapHorarioPedidos?.textoAviso('retirada') || RETIRADA_SITE_WINDOW_MESSAGE);
+    }
+
+    const form = Object.fromEntries(new FormData(event.currentTarget).entries());
+    form.horario = normalizePickupTimeValue(form.horario);
+    if (!state.cart.length) return showFormError('Escolha pelo menos um produto antes de enviar.');
+    if (!form.nome?.trim()) return showFormError('Informe o nome de quem vai retirar.');
+    if (!validatePhone(form.telefone || '')) return showFormError('Digite somente o número do celular após o DDD 16.');
+    if (!validPickupTime(form.horario)) return showFormError(`Escolha um horário de retirada entre ${RETIRADA_MIN_TIME.replace(':', 'h')} e ${RETIRADA_MAX_TIME.replace(':', 'h')} (Brasília).`);
+    if (hasCakeProductionLead()) {
+      if (!form.data_retirada) return showFormError('Para encomenda de torta ou caixa grande, escolha a data desejada para retirar.');
+      if (!validCakeLeadTime(form.data_retirada, form.horario)) return showFormError('Encomendas de torta e caixa grande precisam de pelo menos 48 horas de antecedência pelo horário de Brasília.');
+    } else if (!validCommonLeadTime(form.horario)) {
+      syncPickupTimeValidation();
+      $('#pickup-time')?.focus();
+      return showFormError(pickupTimeMessage());
+    }
+    if (!form.aceite) return showFormError('Leia e marque o aceite das regras antes de enviar.');
+
+    const validationNow = validateCartTargetSkuPrices(state.cart, state.data);
+    if (!validationNow.ok) {
+      state.validatingPrices = true;
+      setSubmitPending(true, 'Validando preços...');
+      announce('Validando preços atualizados do cardápio antes do envio.');
+      showFormError('Atualizando preços do carrinho. Aguarde a confirmação e toque em enviar novamente.');
+      ensureCartTargetPricesValidated().then((validation) => {
+        if (validation.ok) {
+          announce('Preços confirmados. Toque em enviar novamente para abrir o WhatsApp.');
+          showFormError('Preços atualizados e confirmados. Toque em enviar novamente para abrir o WhatsApp.');
+        } else {
+          showFormError(validation.message);
+        }
+      }).finally(() => {
+        state.validatingPrices = false;
+        if (!state.sendingOrder) setSubmitPending(false);
+        syncGuidedForm();
+      });
+      return;
+    }
+
+    setOrderStage(3);
+    const text = buildMessage(form);
+    state.sendingOrder = true;
+    setSubmitPending(true, 'Abrindo WhatsApp...');
+    announce('Abrindo WhatsApp para confirmar o envio da solicitação de retirada.');
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    window.setTimeout(() => {
+      state.sendingOrder = false;
+      setSubmitPending(false);
+      syncGuidedForm();
+      announce('Envio liberado novamente para ajustes, se necessário.');
+    }, 2500);
+  }
   function showFormError(message) { const error = $('#form-error'); error.textContent = message; error.classList.add('is-visible'); error.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   let syncingCatalog = false;
+  let syncingCatalogPromise = null;
   let lastCatalogSyncAt = 0;
   async function syncCatalog(options = {}) {
     const force = Boolean(options.force);
     const now = Date.now();
     if (!force && now - lastCatalogSyncAt < 12000) return false;
-    if (syncingCatalog) return false;
+    if (syncingCatalog) return syncingCatalogPromise || false;
     syncingCatalog = true;
-    try {
+    syncingCatalogPromise = (async () => {
+      try {
       const response = await fetch(`dados/produtos.json?v=${now}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Não foi possível carregar o catálogo.');
       const bruto = await response.json();
@@ -1029,21 +1211,36 @@
         ? window.ITAP_CATALOGO_MESTRE.aplicar(bruto)
         : bruto;
       state.catalog = buildCatalog(state.data);
+      const cartSync = refreshCartTargetSkuPrices(state.cart, state.data);
+      if (cartSync.changed.length) {
+        state.cart = normalizeCart(cartSync.cart);
+        saveCart();
+      }
       $('#loading')?.remove();
       renderCatalog();
       renderCartSummary();
+      if (cartSync.changed.length) {
+        if ($('#cart-dialog')?.open) renderCart();
+        const notice = cartPriceSyncNoticeMessage(cartSync.changed);
+        showCartPriceSyncNotice(notice);
+        announce(notice);
+      }
       setOrderStage(state.cart.length ? 2 : 1);
       syncPickupDateConstraint();
       syncGuidedForm();
       lastCatalogSyncAt = now;
       return true;
-    } catch (error) {
+      } catch (error) {
       if (!state.catalog.length && $('#loading')) $('#loading').textContent = 'Não foi possível carregar os produtos agora. Volte ao cardápio e tente novamente.';
       console.error(error);
       return false;
-    } finally {
-      syncingCatalog = false;
-    }
+      } finally {
+        syncingCatalog = false;
+      }
+    })();
+    const result = await syncingCatalogPromise;
+    syncingCatalogPromise = null;
+    return result;
   }
   async function init() {
     const synced = await syncCatalog({ force: true });

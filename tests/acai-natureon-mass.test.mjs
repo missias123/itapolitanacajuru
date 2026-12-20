@@ -18,8 +18,8 @@ assert.equal(newRecord.categoria, 'Sabores de massa');
 assert.equal(newRecord.nome, 'Açaí Natureon');
 assert.equal(newRecord.preco, null, 'o sabor deve herdar o preço por número de bolas');
 assert.equal(newRecord.ativo, true);
-assert.deepEqual(raw.sorvetes.preços.casquinha, { '1 Bola': 8, '2 Bolas': 10, '3 Bolas': 12 });
-assert.deepEqual(raw.sorvetes.preços.copo, { '1 Bola': 8, '2 Bolas': 10, '3 Bolas': 12 });
+assert.deepEqual(raw.sorvetes.preços.casquinha, { '1 Bola': 9, '2 Bolas': 12, '3 Bolas': 14 });
+assert.deepEqual(raw.sorvetes.preços.copo, { '1 Bola': 9, '2 Bolas': 12, '3 Bolas': 14 });
 
 const acaiRecords = Object.entries(records).filter(([key, item]) => key.startsWith('acai.') || /açaí/i.test(item.categoria || ''));
 const picoleRecords = Object.entries(records).filter(([key, item]) => key.startsWith('picoles.') || item.categoria === 'Picolés');

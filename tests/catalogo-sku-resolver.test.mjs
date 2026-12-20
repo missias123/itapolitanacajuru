@@ -14,7 +14,7 @@ assert.ok(resolver?.resolverNome, 'resolverNome não foi exportado');
 const officialSundae = Object.values(raw.cadastro_skus?.por_chave || {}).find((item) => item.sku === 'TAC-TRD-007');
 assert.ok(officialSundae, 'TAC-TRD-007 não encontrado no Cardápio Mestre');
 assert.equal(officialSundae.nome, 'Taça Sundae com Nutela');
-assert.equal(officialSundae.preco, 28);
+assert.equal(officialSundae.preco, 30);
 assert.notEqual(officialSundae.status, 'inativo');
 assert.ok(officialSundae.aliases?.includes('Sundae com Nutella'), 'alias histórico não registado');
 
@@ -27,7 +27,7 @@ test('SKU exacto resolve com segurança', () => {
   assert.equal(result.status, 'exact_sku');
   assert.equal(result.sku, 'TAC-TRD-007');
   assert.equal(result.safeToUse, true);
-  assert.equal(result.candidates[0].preco, 28);
+  assert.equal(result.candidates[0].preco, 30);
 });
 
 test('nome oficial e aliases do PDF apontam para um único SKU', () => {
@@ -36,7 +36,7 @@ test('nome oficial e aliases do PDF apontam para um único SKU', () => {
     assert.ok(['exact_name', 'exact_alias'].includes(result.status), `${query}: status=${result.status}`);
     assert.equal(result.sku, 'TAC-TRD-007', query);
     assert.equal(result.safeToUse, true, query);
-    assert.equal(result.candidates[0].preco, 28, query);
+    assert.equal(result.candidates[0].preco, 30, query);
   }
 });
 

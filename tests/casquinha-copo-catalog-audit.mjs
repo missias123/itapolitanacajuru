@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const BASE = process.env.AUDIT_BASE || 'http://127.0.0.1:8135';
-const OUT = process.env.AUDIT_OUT || '/tmp/itapolitana-casquinha-copo-catalog-audit.json';
+const OUT = process.env.AUDIT_OUT || path.join(ROOT, '.changes', 'casquinha-copo-catalog-audit.json');
 const VIEWPORTS = [
   { name: 'iphone-se', width: 320, height: 800, isMobile: true },
   { name: 'iphone', width: 390, height: 844, isMobile: true },
@@ -13,20 +13,20 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 800, isMobile: false }
 ];
 const MASS_SKUS = {
-  'SVM-CASK-01': { name: 'Casquinha', size: '1 Bola', price: 8 },
-  'SVM-CASK-02': { name: 'Casquinha', size: '2 Bolas', price: 10 },
-  'SVM-CASK-03': { name: 'Casquinha', size: '3 Bolas', price: 12 },
-  'SVM-COPO-01': { name: 'Copo', size: '1 Bola', price: 8 },
-  'SVM-COPO-02': { name: 'Copo', size: '2 Bolas', price: 10 },
-  'SVM-COPO-03': { name: 'Copo', size: '3 Bolas', price: 12 },
-  'SVM-CR-01': { name: 'Copo recheado', size: '1 Bola', price: 10 },
-  'SVM-CR-02': { name: 'Copo recheado', size: '2 Bolas', price: 12 },
-  'SVM-CR-03': { name: 'Copo recheado', size: '3 Bolas', price: 15 }
+  'SVM-CASK-01': { name: 'Casquinha', size: '1 Bola', price: 9 },
+  'SVM-CASK-02': { name: 'Casquinha', size: '2 Bolas', price: 12 },
+  'SVM-CASK-03': { name: 'Casquinha', size: '3 Bolas', price: 14 },
+  'SVM-COPO-01': { name: 'Copo', size: '1 Bola', price: 9 },
+  'SVM-COPO-02': { name: 'Copo', size: '2 Bolas', price: 12 },
+  'SVM-COPO-03': { name: 'Copo', size: '3 Bolas', price: 14 },
+  'SVM-CR-01': { name: 'Copo recheado', size: '1 Bola', price: 12 },
+  'SVM-CR-02': { name: 'Copo recheado', size: '2 Bolas', price: 14 },
+  'SVM-CR-03': { name: 'Copo recheado', size: '3 Bolas', price: 16 }
 };
 const HOME_CARDS = {
-  Casquinha: 'R$ 8,00',
-  Copo: 'R$ 8,00',
-  'Copo recheado': 'R$ 10,00',
+  Casquinha: 'R$ 9,00',
+  Copo: 'R$ 9,00',
+  'Copo recheado': 'R$ 12,00',
   Cascão: 'R$ 12,00',
   Cestinha: 'R$ 14,00'
 };
@@ -46,15 +46,15 @@ function parseMaster(raw) {
   }
   const prices = raw.sorvetes?.preços || raw.sorvetes?.precos || {};
   assert.deepEqual(Object.keys(prices), ['casquinha', 'copo', 'copo_recheado', 'cascão', 'cestinha'], 'formatos de massa fora da ordem oficial');
-  assert.equal(prices.casquinha['1 Bola'], 8);
-  assert.equal(prices.casquinha['2 Bolas'], 10);
-  assert.equal(prices.casquinha['3 Bolas'], 12);
-  assert.equal(prices.copo['1 Bola'], 8);
-  assert.equal(prices.copo['2 Bolas'], 10);
-  assert.equal(prices.copo['3 Bolas'], 12);
-  assert.equal(prices.copo_recheado['1 Bola'], 10);
-  assert.equal(prices.copo_recheado['2 Bolas'], 12);
-  assert.equal(prices.copo_recheado['3 Bolas'], 15);
+  assert.equal(prices.casquinha['1 Bola'], 9);
+  assert.equal(prices.casquinha['2 Bolas'], 12);
+  assert.equal(prices.casquinha['3 Bolas'], 14);
+  assert.equal(prices.copo['1 Bola'], 9);
+  assert.equal(prices.copo['2 Bolas'], 12);
+  assert.equal(prices.copo['3 Bolas'], 14);
+  assert.equal(prices.copo_recheado['1 Bola'], 12);
+  assert.equal(prices.copo_recheado['2 Bolas'], 14);
+  assert.equal(prices.copo_recheado['3 Bolas'], 16);
   assert.equal(Object.keys(prices).some((key) => /casquinha[_/]?copo|copo[_/]?casquinha/i.test(key)), false, 'chave combinada no catálogo mestre');
   return { bySku, entries: entries.length };
 }
@@ -128,7 +128,7 @@ async function inspectPage(browser, route, viewport) {
 
 const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'dados', 'produtos.json'), 'utf8'));
 const master = parseMaster(raw);
-const browser = await puppeteer.launch({ headless: true, executablePath: '/usr/bin/chromium', args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+const browser = await puppeteer.launch({ headless: true, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium', args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 const results = [];
 try {
   for (const viewport of VIEWPORTS) {
