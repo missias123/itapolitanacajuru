@@ -111,6 +111,70 @@ if (!hasBrowser) {
     await page.close();
   });
 
+  test('ItaBot mantém um único formulário e fecha sem sair da página', async () => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 390, height: 844 });
+    await page.goto(`${base}/encomendas.html?audit-itabot-form=1`, { waitUntil: 'networkidle2', timeout: 30000 });
+    await page.waitForSelector('#itabot-launcher', { timeout: 10000 });
+
+    for (let cycle = 0; cycle < 6; cycle += 1) {
+      await page.click('#itabot-launcher');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const counts = await page.evaluate(() => ({
+        dialogs: document.querySelectorAll('#chat-dialog').length,
+        fullscreen: document.querySelectorAll('#chat-dialog.itabot-fullscreen-mode').length,
+        forms: document.querySelectorAll('#itabot-whatsapp-form').length,
+        names: document.querySelectorAll('#itabot-nome').length,
+        messages: document.querySelectorAll('#itabot-whatsapp-msg').length,
+        sends: document.querySelectorAll('#itabot-whatsapp-send-btn').length
+      }));
+      assert.deepEqual(counts, {
+        dialogs: 1,
+        fullscreen: 1,
+        forms: 1,
+        names: 1,
+        messages: 1,
+        sends: 1
+      });
+      await page.evaluate(() => window._itabotFecharTelaCheia());
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+
+    await page.click('#itabot-launcher');
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await page.evaluate(() => window._itabotFecharTelaCheia());
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const result = await page.evaluate(() => ({
+      pathname: location.pathname,
+      hidden: document.getElementById('chat-dialog')?.getAttribute('aria-hidden'),
+      modal: document.body.classList.contains('modal-aberto')
+    }));
+    assert.equal(result.pathname, '/encomendas.html');
+    assert.equal(result.hidden, 'true');
+    assert.equal(result.modal, false);
+    await page.close();
+  });
+
+  test('ItaBot responde ao tema Preços com valores objetivos da lista oficial', async () => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 390, height: 844 });
+    await page.goto(`${base}/encomendas.html?audit-itabot-precos=1`, { waitUntil: 'networkidle2', timeout: 30000 });
+    await page.waitForSelector('#itabot-launcher', { timeout: 10000 });
+    await page.click('#itabot-launcher');
+    await page.waitForSelector('#chat-dialog.itabot-fullscreen-mode', { timeout: 10000 });
+    await page.evaluate(() => window._itabotMostrarTema('precos'));
+    await page.waitForFunction(() => /Casquinha —/.test(document.getElementById('fale-resposta-conteudo')?.textContent || ''), { timeout: 10000 });
+    const response = await page.$eval('#fale-resposta-conteudo', (element) => element.textContent);
+    const richCards = await page.$$eval('#fale-resposta-conteudo article', (nodes) => nodes.length);
+    assert.match(response, /Casquinha — 1 bola: R\$ 9,00/);
+    assert.match(response, /Copo — 1 bola: R\$ 9,00/);
+    assert.match(response, /Copo recheado — 1 bola: R\$ 12,00/);
+    assert.match(response, /Caixas — 5 L: R\$ 115,00/);
+    assert.match(response, /10 L: R\$ 165,00/);
+    assert.ok(richCards >= 4);
+    await page.close();
+  });
+
   test('retirada atualiza preço salvo, mostra aviso visível no carrinho e evita envio automático após validação assíncrona', async () => {
     {
       const page = await browser.newPage();

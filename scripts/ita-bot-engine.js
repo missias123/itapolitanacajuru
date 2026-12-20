@@ -378,6 +378,50 @@
       };
     }
 
+    function _respPrecos() {
+      var master = _catalogMaster();
+      function _price(key) {
+        var record = master && master[key] ? master[key] : null;
+        if (!record || record.preco == null || record.ativo === false || record.disponivel === false) return null;
+        var parsed = Number(record.preco);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+      function _money(value) {
+        return value == null ? 'consulte' : 'R$ ' + _formatCurrency(value);
+      }
+      var casquinha = [_price('sorvetes.casquinha.1_bola'), _price('sorvetes.casquinha.2_bolas'), _price('sorvetes.casquinha.3_bolas')];
+      var copo = [_price('sorvetes.copo.1_bola'), _price('sorvetes.copo.2_bolas'), _price('sorvetes.copo.3_bolas')];
+      var recheado = [_price('sorvetes.copo_recheado.1_bola'), _price('sorvetes.copo_recheado.2_bolas'), _price('sorvetes.copo_recheado.3_bolas')];
+      var caixas = [_price('caixas.cx5l_2s'), _price('caixas.cx5l_3s'), _price('caixas.cx10l_2s'), _price('caixas.cx10l_3s')];
+      var sorvetesMinimos = casquinha.concat(copo, recheado, [
+        _price('sorvetes.cascão.1_bola'),
+        _price('sorvetes.cascão.2_bolas'),
+        _price('sorvetes.cestinha.1_bola'),
+        _price('sorvetes.cestinha.2_bolas'),
+        _price('sorvetes.cestinha.3_bolas')
+      ]).filter(function (value) { return value != null; });
+      var sorveteMin = sorvetesMinimos.length ? Math.min.apply(null, sorvetesMinimos) : null;
+      var acaiNode = _prodData ? (_prodData['açaí'] || _prodData.acai) : null;
+      var acaiMin = _minAcaiFromCategorias(acaiNode);
+      if (sorveteMin == null && acaiMin == null) {
+        return {
+          answer: 'Consulte o cardápio completo para confirmar os preços atuais.',
+          chips: ['\ud83c\udf66 Ver sorvetes', '\ud83e\uded0 Ver Açaí', '\ud83d\udce6 Ver caixas', '\ud83d\udcac Falar no WhatsApp']
+        };
+      }
+      var resumo = sorveteMin != null ? 'Sorvetes a partir de R$ ' + _formatCurrency(sorveteMin) : 'Sorvetes: consulte o cardápio atualizado';
+      if (acaiMin != null) resumo += '\nAçaí a partir de R$ ' + _formatCurrency(acaiMin);
+      var answer = '\ud83d\udcb0 Pre\u00e7os oficiais do card\u00e1pio:\n\n' + resumo + '\n\n'
+        + '\ud83c\udf66 Casquinha: 1 bola ' + _money(casquinha[0]) + ' · 2 bolas ' + _money(casquinha[1]) + ' · 3 bolas ' + _money(casquinha[2]) + '\n'
+        + '\ud83e\udd64 Copo: 1 bola ' + _money(copo[0]) + ' · 2 bolas ' + _money(copo[1]) + ' · 3 bolas ' + _money(copo[2]) + '\n'
+        + '\ud83e\uddc8 Copo recheado: 1 bola ' + _money(recheado[0]) + ' · 2 bolas ' + _money(recheado[1]) + ' · 3 bolas ' + _money(recheado[2]) + '\n'
+        + '\ud83d\udce6 Caixas: 5L 2/3 sabores ' + _money(caixas[0]) + ' · 10L 2/3 sabores ' + _money(caixas[2]);
+      return {
+        answer: answer,
+        chips: ['\ud83c\udf66 Ver sorvetes', '\ud83e\uddc8 Ver casquinhas', '\ud83d\udce6 Ver caixas', '\ud83d\udcac Falar no WhatsApp']
+      };
+    }
+
     /* ── Picolé Especiais de Ovomaltine ── */
     function _respPicoleEspecialOvomaltine(atacado) {
       var p      = _prodData && _prodData.picoles && _prodData.picoles.leite_ninho;
@@ -693,6 +737,10 @@
       }
 
       /* ── Cardápio ── */
+      if (l.indexOf('quanto custa') !== -1 || l.indexOf('qual e o preco') !== -1 || l.indexOf('qual é o preço') !== -1 || l === 'precos' || l === 'preços' || l === 'preco' || l === 'preço') {
+        return _respPrecos();
+      }
+
       if (l === 'cardapio' || l === 'menu' || l.indexOf('cardapio') !== -1 || l.indexOf('cardápio') !== -1) {
         _ctx = 'await_cardapio_cat';
         return {
