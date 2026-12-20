@@ -516,6 +516,33 @@
     document.body.style.width = '';
   };
 
+  function _itabotPrecosAtuais() {
+    var master = window.PRODUTOS_DATA && window.PRODUTOS_DATA.cadastro_skus
+      ? window.PRODUTOS_DATA.cadastro_skus.por_chave
+      : null;
+    function _get(key) {
+      var record = master && master[key] ? master[key] : null;
+      if (!record || record.preco == null || record.ativo === false || record.disponivel === false) return null;
+      var parsed = Number(record.preco);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    function _money(value) {
+      return value == null ? 'consulte no cardápio' : 'R$ ' + value.toFixed(2).replace('.', ',');
+    }
+    var cask = [_get('sorvetes.casquinha.1_bola'), _get('sorvetes.casquinha.2_bolas'), _get('sorvetes.casquinha.3_bolas')];
+    var copo = [_get('sorvetes.copo.1_bola'), _get('sorvetes.copo.2_bolas'), _get('sorvetes.copo.3_bolas')];
+    var recheado = [_get('sorvetes.copo_recheado.1_bola'), _get('sorvetes.copo_recheado.2_bolas'), _get('sorvetes.copo_recheado.3_bolas')];
+    var cx5 = _get('caixas.cx5l_2s');
+    var cx10 = _get('caixas.cx10l_2s');
+    if (!master) return ['Os preços oficiais ainda estão carregando. Aguarde um instante e toque em Preços novamente.'];
+    return [
+      'Casquinha — 1 bola: ' + _money(cask[0]) + ' · 2 bolas: ' + _money(cask[1]) + ' · 3 bolas: ' + _money(cask[2]) + '.',
+      'Copo — 1 bola: ' + _money(copo[0]) + ' · 2 bolas: ' + _money(copo[1]) + ' · 3 bolas: ' + _money(copo[2]) + '.',
+      'Copo recheado — 1 bola: ' + _money(recheado[0]) + ' · 2 bolas: ' + _money(recheado[1]) + ' · 3 bolas: ' + _money(recheado[2]) + '.',
+      'Caixas — 5 L: ' + _money(cx5) + ' (2 ou 3 sabores) · 10 L: ' + _money(cx10) + ' (2 ou 3 sabores).'
+    ];
+  }
+
   var _itabotConteudoTemas = {
     promocao: {
       titulo: '🎉 Promoções e Sorteios',
@@ -542,78 +569,134 @@
     horario: {
       titulo: '⏰ Horário de Funcionamento',
       textos: [
-        '✅ Segunda a Domingo das 10:00 às 22:00.',
-        '✅ Atendimento direto na sorveteria em Cajuru - SP.'
+        '✅ A sorveteria atende todos os dias, das 10:00 às 22:00.',
+        '✅ Pedidos de retirada pelo site têm horário específico das 11:00 às 21:00.'
       ],
-      linkTexto: 'Ver Localização',
-      linkUrl: 'sobre.html'
+      linkUrl: null
     },
     sabores: {
       titulo: '🍨 Sabores e Cardápio',
       textos: [
-        '✅ Mais de 39 sabores artesanais exclusivos de massas.',
-        '✅ Opções de milkshakes, caixas para viagem (5L e 10L) e complementos para açaí.'
+        '✅ Há 39 sabores oficiais de sorvete de massa no catálogo.',
+        '✅ A seleção inclui casquinha, copo, copo recheado, cascão, cestinha, taças, milkshakes e complementos.'
       ],
-      linkTexto: 'Ver Cardápio na Início',
-      linkUrl: 'index.html'
+      linkUrl: null
     },
     encomendas: {
       titulo: '📦 Encomendas e Retirada',
       textos: [
-        '✅ Pedidos de caixas de sorvete e picolés em atacado (mín. 100 un.).',
-        '✅ Prazo mínimo de 5 dias corridos para elaboração ou consulte pronta entrega pelo WhatsApp.',
-        '✅ Não realizamos entregas (delivery).'
+        '✅ Caixa de sorvete: escolha 5 L ou 10 L e 2 ou 3 sabores na página Encomendas.',
+        '✅ Picolés em atacado têm lote mínimo de 100 unidades.',
+        '✅ Encomendas de torta ou caixa grande devem respeitar antecedência de 48 horas; consulte produtos específicos pelo WhatsApp.',
+        '✅ Retirada na loja. Não realizamos entrega por aplicativo/delivery.'
       ],
-      linkTexto: 'Fazer Encomenda',
-      linkUrl: 'encomendas.html'
+      linkUrl: null
     },
     picoles: {
       titulo: '🍧 Picolés',
       textos: [
-        '✅ Linha completa de picolés tradicionais, recheados, cremosos e de fruta.',
-        '✅ Vendas individuais na loja ou em lotes para atacado e eventos.'
+        '✅ Picolés de fruta/água, leite, recheados e linha premium.',
+        '✅ Consulte disponibilidade na página Encomendas.',
+        '✅ No atacado, o lote mínimo é 100 unidades.'
       ],
-      linkTexto: 'Ver Encomendas',
-      linkUrl: 'encomendas.html'
+      linkUrl: null
     },
     localizacao: {
       titulo: '📍 Como Chegar',
       textos: [
-        '✅ Sorveteria Itapolitana Cajuru - SP.',
-        '✅ Local de fácil acesso com estacionamento e ambiente acolhedor.'
+        '✅ Sorveteria Itapolitana Cajuru.',
+        '✅ Endereço: Rua Coronel Manoel Caetano, 311 — Praça Largo São Bento, Cajuru/SP.',
+        '✅ WhatsApp: (16) 99606-2046.'
       ],
-      linkTexto: 'Ver Sobre Nós',
-      linkUrl: 'sobre.html'
+      linkUrl: null
     },
     avaliacoes: {
       titulo: '⭐ Dicas e Avaliações',
       textos: [
-        '✅ Venha conhecer o melhor sorvete da região com nota máxima de satisfação.',
-        '✅ Deixe seu feedback e nos ajude a melhorar sempre.'
+        '✅ Veja dicas de sabores, pedidos e retirada na página Dicas.',
+        '✅ Avaliações públicas aparecem no Google e redes oficiais da loja.',
+        '✅ Para elogios ou problemas, fale pelo WhatsApp (16) 99606-2046.'
       ],
-      linkTexto: 'Ver Dicas',
-      linkUrl: 'dicas.html'
+      linkUrl: null
     },
     precos: {
       titulo: '💰 Preços',
-      textos: [
-        '✅ Preços justos para consumo na hora, caixas e atacado de picolés.',
-        '✅ Consulte o cardápio interativo na página inicial para valores atualizados.'
-      ],
-      linkTexto: 'Ver Início',
-      linkUrl: 'index.html'
+      textos: [],
+      linkUrl: null
     }
   };
 
   window._itabotMostrarTema = function (temaKey) {
     var dados = _itabotConteudoTemas[temaKey];
     if (!dados) return;
-    var html = '<div style="font-size:18px;font-weight:900;color:#07579c;margin-bottom:12px;">' + dados.titulo + '</div>';
-    dados.textos.forEach(function (t) {
-      html += '<p style="font-size:14px;color:#333;margin:0 0 10px;line-height:1.5;">' + t + '</p>';
+    var container = document.getElementById('fale-resposta-conteudo');
+    if (!container) return;
+    if (temaKey === 'precos' && !(window.PRODUTOS_DATA && window.PRODUTOS_DATA.cadastro_skus)) {
+      container.replaceChildren();
+      var loadingCard = document.createElement('section');
+      loadingCard.setAttribute('style', 'border:1px solid #bde5f7;border-radius:18px;background:linear-gradient(135deg,#fff,#eef9ff);padding:18px;box-shadow:0 10px 24px rgba(7,87,156,.10)');
+      var loadingTitle = document.createElement('h2');
+      loadingTitle.setAttribute('style', 'font-size:20px;line-height:1.25;color:#07579c;margin:0 0 12px');
+      loadingTitle.textContent = dados.titulo;
+      var loading = document.createElement('p');
+      loading.setAttribute('style', 'font-size:15px;color:#416075;margin:0;line-height:1.55');
+      loading.textContent = 'Conferindo a lista oficial de preços…';
+      loadingCard.appendChild(loadingTitle);
+      loadingCard.appendChild(loading);
+      container.appendChild(loadingCard);
+      fetch(_base + 'dados/produtos.json?v=' + Date.now())
+        .then(function (response) { if (!response.ok) throw new Error('catalog_unavailable'); return response.json(); })
+        .then(function (catalog) {
+          window.PRODUTOS_DATA = catalog;
+          window.dispatchEvent(new CustomEvent('produtosNuvemCarregados', { detail: catalog }));
+          window._itabotMostrarTema('precos');
+        })
+        .catch(function () {
+          loading.textContent = 'Não foi possível confirmar os preços agora. Use o WhatsApp para consultar o valor atual.';
+        });
+      document.getElementById('fale-tela-temas').style.display = 'none';
+      document.getElementById('fale-tela-resposta').style.display = 'block';
+      return;
+    }
+    var textos = temaKey === 'precos' ? _itabotPrecosAtuais() : dados.textos;
+    container.replaceChildren();
+    var hero = document.createElement('section');
+    hero.setAttribute('style', 'position:relative;overflow:hidden;border:1px solid #bde5f7;border-radius:18px;background:linear-gradient(135deg,#07579c,#0d47a1);padding:18px 18px 16px;margin-bottom:12px;box-shadow:0 12px 28px rgba(7,87,156,.18)');
+    var kicker = document.createElement('div');
+    kicker.setAttribute('style', 'display:inline-block;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;padding:5px 9px;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase');
+    kicker.textContent = 'Resposta oficial';
+    var title = document.createElement('h2');
+    title.setAttribute('style', 'font-size:21px;line-height:1.22;color:#fff;margin:10px 0 0');
+    title.textContent = dados.titulo;
+    hero.appendChild(kicker);
+    hero.appendChild(title);
+    container.appendChild(hero);
+
+    textos.forEach(function (text) {
+      var card = document.createElement('article');
+      card.setAttribute('style', 'border:1px solid #d7eaf4;border-left:4px solid #22c2ff;border-radius:14px;background:#fff;padding:13px 14px;margin:8px 0;box-shadow:0 7px 18px rgba(10,58,95,.07)');
+      var paragraph = document.createElement('p');
+      paragraph.setAttribute('style', 'font-size:14px;color:#234;line-height:1.55;margin:0;font-weight:700');
+      paragraph.textContent = text;
+      card.appendChild(paragraph);
+      container.appendChild(card);
     });
-    html += '<a href="' + dados.linkUrl + '" onclick="_itabotFecharTelaCheia()" style="display:block;text-align:center;background:linear-gradient(135deg,#07579c,#033663);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:900;text-decoration:none;margin-top:16px;box-shadow:0 4px 12px rgba(7,87,156,.25);">' + dados.linkTexto + '</a>';
-    document.getElementById('fale-resposta-conteudo').innerHTML = html;
+    if (dados.linkUrl && dados.linkTexto) {
+      var link = document.createElement('a');
+      link.href = dados.linkUrl;
+      link.setAttribute('style', 'display:block;text-align:center;background:linear-gradient(135deg,#07579c,#033663);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:900;text-decoration:none;margin-top:16px;box-shadow:0 4px 12px rgba(7,87,156,.25)');
+      link.textContent = dados.linkTexto;
+      container.appendChild(link);
+    }
+    var whatsapp = document.createElement('button');
+    whatsapp.type = 'button';
+    whatsapp.setAttribute('style', 'width:100%;margin-top:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;padding:13px 16px;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(37,211,102,.24)');
+    whatsapp.textContent = 'Falar com a loja no WhatsApp';
+    whatsapp.onclick = function () {
+      var mensagem = 'Olá! Tenho uma dúvida sobre ' + dados.titulo.replace(/^[^ ]+ /, '') + ' na Itapolitana Cajuru.';
+      window.open('https://wa.me/5516996062046?text=' + encodeURIComponent(mensagem), '_blank');
+    };
+    container.appendChild(whatsapp);
     document.getElementById('fale-tela-temas').style.display = 'none';
     document.getElementById('fale-tela-resposta').style.display = 'block';
   };

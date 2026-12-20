@@ -155,6 +155,26 @@ if (!hasBrowser) {
     await page.close();
   });
 
+  test('ItaBot responde ao tema Preços com valores objetivos da lista oficial', async () => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 390, height: 844 });
+    await page.goto(`${base}/encomendas.html?audit-itabot-precos=1`, { waitUntil: 'networkidle2', timeout: 30000 });
+    await page.waitForSelector('#itabot-launcher', { timeout: 10000 });
+    await page.click('#itabot-launcher');
+    await page.waitForSelector('#chat-dialog.itabot-fullscreen-mode', { timeout: 10000 });
+    await page.evaluate(() => window._itabotMostrarTema('precos'));
+    await page.waitForFunction(() => /Casquinha —/.test(document.getElementById('fale-resposta-conteudo')?.textContent || ''), { timeout: 10000 });
+    const response = await page.$eval('#fale-resposta-conteudo', (element) => element.textContent);
+    const richCards = await page.$$eval('#fale-resposta-conteudo article', (nodes) => nodes.length);
+    assert.match(response, /Casquinha — 1 bola: R\$ 9,00/);
+    assert.match(response, /Copo — 1 bola: R\$ 9,00/);
+    assert.match(response, /Copo recheado — 1 bola: R\$ 12,00/);
+    assert.match(response, /Caixas — 5 L: R\$ 115,00/);
+    assert.match(response, /10 L: R\$ 165,00/);
+    assert.ok(richCards >= 4);
+    await page.close();
+  });
+
   test('retirada atualiza preço salvo, mostra aviso visível no carrinho e evita envio automático após validação assíncrona', async () => {
     {
       const page = await browser.newPage();
